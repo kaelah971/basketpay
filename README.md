@@ -2,7 +2,7 @@
 
 **Get paid in a whole basket.** Invoice in dollars, let your client pay HYPE, and the money lands in your wallet as a share of **MEGACAP, COMPUTE, BEDROCK or ELON** — one wallet signature, no new contracts, no custody.
 
-[Live app](https://basketpay-kaelah-s-projects.vercel.app/) · [Sample invoice (payments disabled, no wallet needed)](https://basketpay-kaelah-s-projects.vercel.app/#/pay/eyJ2IjoxLCJjIjoiMHhjNzYwNTFlYzA2ZDI0ZjQzNGQ4Y2NhMjkyOWM5MGFmMzJmZWUzYTY2IiwicyI6IjEwMDIxMDM4MDAwMDAwMDAwMDAwIiwieSI6Ik1FR0FDQVAiLCJtIjoiTG9nbyBkZXNpZ24g4oCUIERlY2VtYmVyIDIwMjYgKHNhbXBsZSBpbnZvaWNlKSIsInQiOiIweDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMGRFYUQiLCJ1IjoxMDAsImQiOjEsInRzIjoxNzk4MTM3NjAwMDAwfQ) · [Verify in 60 seconds](#verify-in-60-seconds-no-account-no-keys) · [Code](https://github.com/kaelah971/basketpay)
+[Live app](https://basketpay.vercel.app/) · [Sample invoice (payments disabled, no wallet needed)](https://basketpay.vercel.app/demo) · [Verify in 60 seconds](#verify-in-60-seconds-no-account-no-keys) · [Code](https://github.com/kaelah971/basketpay)
 
 Built for **Montra Holidays 2026 — Composites track** (judged by the Montra team: "the most interesting real use of composites"; deadline 25 Dec 2026, 00:00 UTC) by a solo builder. Independent entry, not affiliated with or endorsed by Montra. MIT licence.
 
@@ -10,8 +10,8 @@ Built for **Montra Holidays 2026 — Composites track** (judged by the Montra te
 
 ## 4 clicks for judges (no wallet, no keys)
 
-1. **Live quote** — open the [live app](https://basketpay-kaelah-s-projects.vercel.app/): pick a basket and type an invoice amount. The widget runs a real simulation of the official zap against live Elysium state: payer HYPE in → exact shares to the payee's wallet. Nothing is mocked; nothing is sent.
-2. **A whole invoice** — open the [sample pay page](https://basketpay-kaelah-s-projects.vercel.app/#/pay/eyJ2IjoxLCJjIjoiMHhjNzYwNTFlYzA2ZDI0ZjQzNGQ4Y2NhMjkyOWM5MGFmMzJmZWUzYTY2IiwicyI6IjEwMDIxMDM4MDAwMDAwMDAwMDAwIiwieSI6Ik1FR0FDQVAiLCJtIjoiTG9nbyBkZXNpZ24g4oCUIERlY2VtYmVyIDIwMjYgKHNhbXBsZSBpbnZvaWNlKSIsInQiOiIweDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMGRFYUQiLCJ1IjoxMDAsImQiOjEsInRzIjoxNzk4MTM3NjAwMDAwfQ): 10.021038 MEGACAP for a $100 invoice, live HYPE quote, leg-by-leg breakdown, the exact `zapIn` call a wallet would sign. Payments are disabled on samples. Make a real link in ~20 seconds at [`#/new`](https://basketpay-kaelah-s-projects.vercel.app/#/new).
+1. **Live quote** — open the [live app](https://basketpay.vercel.app/): pick a basket and type an invoice amount. The widget runs a real simulation of the official zap against live Elysium state: payer HYPE in → exact shares to the payee's wallet. Nothing is mocked; nothing is sent.
+2. **A whole invoice** — open the [sample pay page](https://basketpay.vercel.app/demo): 10.021038 MEGACAP for a $100 invoice, live HYPE quote, leg-by-leg breakdown, the exact `zapIn` call a wallet would sign. Payments are disabled on samples. Make a real link in ~20 seconds at [`/new`](https://basketpay.vercel.app/new).
 3. **Proof table** — below, every number linked to a receipt and to [`evidence/claims.json`](evidence/claims.json). Method and thresholds were frozen before the run in [`PROTOCOL.md`](PROTOCOL.md).
 4. **Re-check it** — `npm ci && npm run verify` (offline receipts) or `node scripts/check-quotes.mjs --live` (fresh quotes, thresholds must still hold).
 

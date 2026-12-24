@@ -2,19 +2,12 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { encodeFunctionData, parseAbi } from "viem";
 import {
   apiJson, decodePayload, isAddress, ZERO, sharesDisplay, usd, hype, costBps, shortAddr,
-  SAMPLE_INVOICE,
   connectWallet, getEth, sendEthTx, waitForReceipt, walletError, explorerTx, explorerAddr,
-  COMPOSITES_URL, REPO_URL,
+  COMPOSITES_URL, REPO_URL, FLAGSHIPS, exactSharesStr,
 } from "../lib.js";
-import { FLAGSHIPS } from "../lib.js";
+import { Link } from "../App.jsx";
 
 const transferAbi = parseAbi(["function transfer(address to, uint256 amount) returns (bool)"]);
-function exactShares(weiStr) {
-  const wei = BigInt(weiStr);
-  const whole = wei / 10n ** 18n;
-  const frac = (wei % 10n ** 18n).toString().padStart(18, "0").replace(/0+$/, "");
-  return whole.toString() + (frac ? "." + frac : "");
-}
 
 export default function Pay({ payload }) {
   const inv = useMemo(() => {
@@ -47,8 +40,12 @@ export default function Pay({ payload }) {
     const id = ++reqId.current;
     if (!quiet) setLoading(true);
     try {
-      const q = await apiJson(`/api/quote?composite=${inv.c}&shares=${exactShares(inv.s)}&to=${inv.t}`);
-      if (reqId.current === id) { setQuote(q); setQErr(""); if (quiet) { setFlash(true); setTimeout(() => setFlash(false), 700); } }
+      const q = await apiJson(`/api/quote?composite=${inv.c}&shares=${exactSharesStr(inv.s)}&to=${inv.t}`);
+      if (reqId.current === id) {
+        setQuote(q);
+        setQErr("");
+        if (quiet) { setFlash(true); setTimeout(() => setFlash(false), 700); }
+      }
       return q;
     } catch (e) {
       if (reqId.current === id) setQErr(e.message || "Could not quote this payment");
@@ -97,7 +94,6 @@ export default function Pay({ payload }) {
   }
 
   async function payHype() {
-    // Always sign a fresh quote: bounds + deadline must match current state.
     setPayErr(""); setPayState("sending"); setPaidWith("hype");
     let fresh;
     try {
@@ -121,12 +117,13 @@ export default function Pay({ payload }) {
 
   if (inv.error) {
     return (
-      <div className="page">
-        <div className="shell page-narrow">
-          <div className="card center-card">
-            <h1 className="page-title">Link not valid</h1>
-            <p className="page-lead">{inv.error}</p>
-            <a className="btn btn-ink" href="#/">Back to BasketPay</a>
+      <div className="ios-page">
+        <div className="shell ios-shell ios-narrow">
+          <div className="ios-sheet-card center-card">
+            <span className="ios-err-icon" aria-hidden="true">!</span>
+            <h1 className="ios-title">Link not valid</h1>
+            <p className="ios-subtitle">{inv.error}</p>
+            <Link className="btn btn-dark btn-pill" to="/">Back to BasketPay</Link>
           </div>
         </div>
       </div>
@@ -139,177 +136,288 @@ export default function Pay({ payload }) {
   const gift = !!inv.g;
   const demo = !!inv.d;
   const created = inv.ts ? new Date(inv.ts).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
-  const verifyCurl = `curl -s "${typeof window !== "undefined" ? window.location.origin : ""}/api/quote?composite=${inv.c}&shares=${exactShares(inv.s)}&to=${inv.t}"`;
+  const verifyCurl = `curl -s "${typeof window !== "undefined" ? window.location.origin : ""}/api/quote?composite=${inv.c}&shares=${exactSharesStr(inv.s)}&to=${inv.t}"`;
 
   return (
-    <div className="page pay-page">
-      <div className="shell pay-grid">
-        {/* ---------- Invoice card ---------- */}
-        <div>
-          <p className="eyebrow"><a href="#/" className="crumb">← BasketPay</a></p>
-          <div className={`invoice ${gift ? "invoice-gift" : ""}`}>
-            {gift && <div className="gift-ribbon">🎁 A GIFT FOR YOU</div>}
-            <div className="inv-head">
-              <span className="inv-kicker">{gift ? "GIFT RECEIPT" : demo ? "SAMPLE INVOICE" : "INVOICE"}</span>
-              <span className="inv-status">{demo ? "SAMPLE" : "UNPAID"}</span>
-            </div>
-            <p className="inv-memo">{inv.m || (gift ? "A holiday gift" : "Payment")}</p>
-            {gift && <p className="gift-msg">“{inv.g}”</p>}
-            <div className="inv-amount">
-              <span className="inv-amount-k">{gift ? "Gift of" : "Amount due"}</span>
-              <span className="inv-amount-v">{sharesDisplay(inv.s)} <em>{sym}</em></span>
-              <span className="inv-amount-sub">fixed at {usd(inv.u)} when this link was made{quote ? <> · redeem value now <b>{usd(quote.navUsd)}</b></> : null}</span>
-            </div>
-            <div className="inv-rows">
-              <div className="inv-row">
-                <span>{gift ? "Delivered to" : "Pay to"}</span>
-                <span className="inv-addr">
-                  <a className="mono" href={explorerAddr(inv.t)} target="_blank" rel="noreferrer" title={inv.t}>{inv.t}</a>
-                  <button type="button" className="copy-mini" onClick={() => copyText(inv.t, "addr")}>{copied === "addr" ? "copied" : "copy"}</button>
-                </span>
-              </div>
-              <div className="inv-row">
-                <span>Basket</span>
-                <span><b>{flagship ? flagship.name : sym}</b> <span className="muted">· Montra composite</span></span>
-              </div>
-              {created && <div className="inv-row"><span>Issued</span><span>{created}</span></div>}
-              {quote && <div className="inv-row"><span>Recipient receives</span><span><b>{sharesDisplay(quote.sharesWei)} {sym}</b> directly in their wallet</span></div>}
-            </div>
-            <div className="inv-perf" aria-hidden="true" />
-            <div className="inv-foot">
-              <span>Composited on Elysium</span>
-              <span>No BasketPay fee</span>
-            </div>
-          </div>
-
-          <p className="inv-note">
-            A composite is one token that holds a fixed mix of other tokens and is redeemable for them in kind. The payee
-            can redeem these shares any time on <a href={COMPOSITES_URL} target="_blank" rel="noreferrer">composites.montramarkets.xyz ↗</a>
-          </p>
+    <div className="ios-page pay-page">
+      <div className="shell ios-shell">
+        <div className="ios-topbar">
+          <Link to="/" className="ios-back">
+            <span className="ios-chev" aria-hidden="true">‹</span> BasketPay
+          </Link>
+          <span className="ios-net-pill">
+            <i className="status-dot" /> {demo ? "Sample Invoice · Live Quote" : "Elysium · 99901"}
+          </span>
         </div>
 
-        {/* ---------- Pay panel ---------- */}
-        <div className="pay-panel">
-          <div className="card pay-card">
-            <div className="pay-head">
-              <h2>{gift ? "Send this gift" : "Pay this invoice"}</h2>
-              <span className="live-tag"><i className="live-dot" /> live on Elysium</span>
+        <div className="ios-pay-grid">
+          {/* ---------- Left: iOS Wallet Pass / Invoice Card ---------- */}
+          <div className="ios-pass-col">
+            <div className={`invoice ios-pass ${gift ? "invoice-gift" : ""}`}>
+              {gift && <div className="ios-gift-banner">🎁 A GIFT FOR YOU</div>}
+
+              <div className="ios-pass-head">
+                <span className="ios-pass-kicker">{gift ? "GIFT RECEIPT" : demo ? "SAMPLE INVOICE" : "INVOICE"}</span>
+                <span className={`ios-status-badge ${payState === "done" ? "paid" : demo ? "sample" : ""}`}>
+                  {payState === "done" ? "PAID" : demo ? "SAMPLE" : "UNPAID"}
+                </span>
+              </div>
+
+              <h1 className="ios-pass-memo">{inv.m || (gift ? "A holiday gift" : "Payment")}</h1>
+              {gift && <p className="ios-gift-quote">“{inv.g}”</p>}
+
+              <div className="ios-pass-amount">
+                <span className="ios-pass-amt-k">{gift ? "Gift of" : "Amount due"}</span>
+                <span className="ios-pass-amt-v">
+                  {sharesDisplay(inv.s)} <em>{sym}</em>
+                </span>
+                <span className="ios-pass-amt-sub">
+                  fixed at {usd(inv.u)} when created
+                  {quote ? <> · redeem value now <b>{usd(quote.navUsd)}</b></> : null}
+                </span>
+              </div>
+
+              <div className="ios-kv-list pass-kv">
+                <div className="ios-kv">
+                  <span>{gift ? "Delivered to" : "Pay to"}</span>
+                  <span className="ios-addr-wrap">
+                    <a className="mono" href={explorerAddr(inv.t)} target="_blank" rel="noreferrer" title={inv.t}>
+                      {shortAddr(inv.t)}
+                    </a>
+                    <button type="button" className="ios-mini-btn" onClick={() => copyText(inv.t, "addr")}>
+                      {copied === "addr" ? "Copied" : "Copy"}
+                    </button>
+                  </span>
+                </div>
+                <div className="ios-kv">
+                  <span>Basket</span>
+                  <span><b>{flagship ? flagship.name : sym}</b> <small className="muted">· Montra composite</small></span>
+                </div>
+                {created && (
+                  <div className="ios-kv">
+                    <span>Issued</span>
+                    <b>{created}</b>
+                  </div>
+                )}
+                {quote && (
+                  <div className="ios-kv">
+                    <span>Recipient receives</span>
+                    <span><b>{sharesDisplay(quote.sharesWei)} {sym}</b> directly in wallet</span>
+                  </div>
+                )}
+              </div>
+
+              <div className="ios-pass-foot">
+                <span>Composited on Elysium</span>
+                <span>0% BasketPay fee</span>
+              </div>
             </div>
 
-            {qErr && !quote && (
-              <div className="err-box">
-                <b>Could not get a live quote.</b> {qErr}
-                <button type="button" className="btn btn-small btn-ghost" onClick={() => fetchQuote(false)}>Retry</button>
-              </div>
-            )}
-            {!quote && !qErr && <p className="muted">Simulating the payment on Elysium…</p>}
-
-            {quote && (
-              <>
-                <div className={`pay-quote ${flash ? "flash" : ""}`}>
-                  <div className="pq-main">
-                    <span className="pq-k">Payer sends</span>
-                    <span className="pq-v">{hype(quote.spentHype)} <small>HYPE</small></span>
-                    <span className="pq-sub">≈ {usd(quote.spendUsd)} at HYPE {usd(quote.hypeUsd)}</span>
-                  </div>
-                  <div className="pq-side">
-                    <div><span>Wallet cap</span><b>{hype(quote.maxHype)} HYPE</b></div>
-                    <div><span>All-in cost</span><b className={quote.executionCostBps > 50 ? "warn" : "good"}>{costBps(quote.executionCostBps)}</b></div>
-                    <div><span>Quote block</span><b>{quote.asOfBlock ? Number(quote.asOfBlock).toLocaleString("en-US") : "—"}</b></div>
-                  </div>
-                </div>
-                <p className="cap-note">
-                  Your wallet signs a cap of <b>{hype(quote.maxHype)} HYPE</b> (the quote plus a 1% per-token cushion, 0.5% on
-                  wrapped HYPE). The zap spends <b>≈ {hype(quote.spentHype)} HYPE</b>; any unused HYPE is refunded to the
-                  payee in the same transaction. The quote is valid for 10 minutes and refreshed right before you sign.
-                </p>
-
-                <button type="button" className="legs-toggle" onClick={() => setShowLegs((v) => !v)} aria-expanded={showLegs}>
-                  {showLegs ? "Hide" : "Show"} what the payer's HYPE buys <span>{showLegs ? "▲" : "▼"}</span>
-                </button>
-                {showLegs && (
-                  <div className="legs-table-wrap">
-                    <table className="legs-table">
-                      <thead><tr><th>Token inside</th><th>Minted for payee</th><th>HYPE spent</th><th>Value</th></tr></thead>
-                      <tbody>
-                        {quote.legs.map((l) => (
-                          <tr key={l.address}>
-                            <td><b>{l.symbol}</b></td>
-                            <td>{Number(l.amountHuman).toLocaleString("en-US", { maximumFractionDigits: 8 })}</td>
-                            <td>{hype(l.spentHype, 5)}</td>
-                            <td>{l.valueUsd == null ? "—" : usd(l.valueUsd)}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                      <tfoot>
-                        <tr><td>Total</td><td>{sharesDisplay(quote.sharesWei)} {sym}</td><td>{hype(quote.spentHype, 5)}</td><td>{usd(quote.navUsd)}</td></tr>
-                      </tfoot>
-                    </table>
-                  </div>
-                )}
-
-                <div className="pay-meta">
-                  <button type="button" className="link-btn" onClick={() => fetchQuote(false)} disabled={loading || busy}>{loading ? "Re-quoting…" : "↻ Refresh quote"}</button>
-                  <span>Simulated with <code>eth_call</code> · nothing is sent until you sign</span>
-                </div>
-
-                {/* ---------- wallet / buttons ---------- */}
-                {demo ? (
-                  <div className="demo-box">
-                    <b>This is a sample invoice.</b> The quote above is real and live; payments are disabled on the sample.
-                    {" "}<a href="#/new">Create your own payment link in 20 seconds →</a>
-                  </div>
-                ) : !account ? (
-                  <>
-                    <button type="button" className="btn btn-ink btn-lg btn-block" onClick={connect} disabled={connecting}>
-                      {connecting ? "Connecting…" : "Connect wallet to pay"}
-                    </button>
-                    <p className="hint center">MetaMask, Rabby, Coinbase Wallet or any browser wallet. BasketPay will switch it to Elysium (99901). No wallet? The quote above is real — watch it refresh.</p>
-                    {wErr && <div className="err-box" role="alert">{wErr}</div>}
-                  </>
-                ) : payState === "done" ? null : (
-                  <>
-                    <div className="connected-row">
-                      <span className="acct-chip"><i className="live-dot" /> {shortAddr(account)}</span>
-                      <button type="button" className="link-btn" onClick={() => { setAccount(""); setPayErr(""); }}>disconnect</button>
-                    </div>
-                    <button type="button" className="btn btn-ink btn-lg btn-block" onClick={payHype} disabled={busy || loading}>
-                      {busy && paidWith === "hype" ? (payState === "sending" ? "Confirm in your wallet…" : "Confirming on Elysium…") : <>Pay with HYPE <small>· cap {hype(quote.maxHype)} HYPE</small></>}
-                    </button>
-                    <div className="or-row"><span>or, if you already hold {sym}</span></div>
-                    <button type="button" className="btn btn-ghost btn-block" onClick={payShares} disabled={busy}>
-                      {busy && paidWith === "shares" ? (payState === "sending" ? "Confirm in your wallet…" : "Confirming on Elysium…") : <>Pay with {sharesDisplay(inv.s)} {sym} <small>· plain transfer, no swap</small></>}
-                    </button>
-                    <p className="hint center">Your wallet needs HYPE for gas on Elysium. Paying in shares sends them straight to the payee with one ERC-20 transfer.</p>
-                  </>
-                )}
-
-                {payErr && <div className="err-box" role="alert"><b>Payment not sent.</b> {payErr}</div>}
-                {txHash && (
-                  <div className={`tx-box ${payState === "done" ? "ok" : ""}`}>
-                    <span className="tx-k">{payState === "done" ? "Paid on-chain ✓" : "Transaction sent — confirming…"}</span>
-                    <a className="mono" href={explorerTx(txHash)} target="_blank" rel="noreferrer">{shortAddr(txHash)} ↗</a>
-                    {payState === "done" && <p>{sharesDisplay(inv.s)} {sym} {paidWith === "shares" ? "transferred" : "minted"} to {shortAddr(inv.t)}.</p>}
-                  </div>
-                )}
-                {payState === "done" && (
-                  <a className="btn btn-gold btn-block" href="#/">Make your own payment link →</a>
-                )}
-              </>
-            )}
+            <p className="ios-caption">
+              A composite is one token holding a fixed basket of underlying tokens, redeemable in kind anytime on{" "}
+              <a href={COMPOSITES_URL} target="_blank" rel="noreferrer">composites.montramarkets.xyz ↗</a>
+            </p>
           </div>
 
-          <details className="details verify-box">
-            <summary>Verify this quote yourself</summary>
-            <p className="hint">This is the exact request the pay page makes. It runs the same simulations against Elysium state and returns the call the wallet signs.</p>
-            <pre>{verifyCurl}</pre>
-            <p className="hint">Full method, receipts and re-check commands: <a href={REPO_URL} target="_blank" rel="noreferrer">repository ↗</a></p>
-          </details>
+          {/* ---------- Right: Apple Pay-Style Checkout Sheet ---------- */}
+          <div className="ios-pay-col">
+            <div className="ios-sheet-card pay-card">
+              <div className="ios-pay-head">
+                <h2>{gift ? "Send this gift" : "Pay this invoice"}</h2>
+                <span className="ios-live-mini"><i className="status-dot" /> live on Elysium</span>
+              </div>
 
-          <p className="fineprint">
-            BasketPay is an independent entry for the Montra Holidays Composites track and is not affiliated with or endorsed
-            by Montra. Quotes are pool fees + price impact before gas; the basket's dollar value can move. Not financial advice.
-          </p>
+              {qErr && !quote && (
+                <div className="ios-alert-err">
+                  <b>Could not get a live quote.</b> {qErr}
+                  <button type="button" className="btn btn-soft btn-pill" onClick={() => fetchQuote(false)}>Retry</button>
+                </div>
+              )}
+
+              {!quote && !qErr && (
+                <div className="ios-loading-box">
+                  <span className="ios-spinner" aria-hidden="true" />
+                  <span>Simulating payment on Elysium…</span>
+                </div>
+              )}
+
+              {quote && (
+                <>
+                  <div className={`pay-quote ios-dark-quote ${flash ? "flash" : ""}`}>
+                    <div className="pq-main">
+                      <span className="pq-k">Payer sends</span>
+                      <span className="pq-v">{hype(quote.spentHype)} <small>HYPE</small></span>
+                      <span className="pq-sub">≈ {usd(quote.spendUsd)} at HYPE {usd(quote.hypeUsd)}</span>
+                    </div>
+                    <div className="pq-metrics">
+                      <div>
+                        <span>Wallet cap</span>
+                        <b>{hype(quote.maxHype)} HYPE</b>
+                      </div>
+                      <div>
+                        <span>All-in cost</span>
+                        <b className={quote.executionCostBps > 50 ? "warn" : "good"}>{costBps(quote.executionCostBps)}</b>
+                      </div>
+                      <div>
+                        <span>Quote block</span>
+                        <b>{quote.asOfBlock ? Number(quote.asOfBlock).toLocaleString("en-US") : "—"}</b>
+                      </div>
+                    </div>
+                  </div>
+
+                  <p className="ios-cap-note">
+                    Your wallet signs a cap of <b>{hype(quote.maxHype)} HYPE</b> (quote + 1% per-token cushion, 0.5% on wrapped HYPE).
+                    The zap spends <b>≈ {hype(quote.spentHype)} HYPE</b> and refunds unused HYPE to the payee in the same transaction.
+                    Valid for 10 minutes; refreshed right before signing.
+                  </p>
+
+                  <button
+                    type="button"
+                    className="legs-toggle ios-disclosure-btn"
+                    onClick={() => setShowLegs((v) => !v)}
+                    aria-expanded={showLegs}
+                  >
+                    <span>{showLegs ? "Hide" : "Show"} what the payer’s HYPE buys</span>
+                    <span className={`ios-chev-rot ${showLegs ? "open" : ""}`}>⌄</span>
+                  </button>
+
+                  {showLegs && (
+                    <div className="ios-legs-wrap">
+                      <table className="ios-legs-table">
+                        <thead>
+                          <tr><th>Token</th><th>Minted</th><th>HYPE</th><th>Value</th></tr>
+                        </thead>
+                        <tbody>
+                          {quote.legs.map((l) => (
+                            <tr key={l.address}>
+                              <td><b>{l.symbol}</b></td>
+                              <td>{Number(l.amountHuman).toLocaleString("en-US", { maximumFractionDigits: 8 })}</td>
+                              <td>{hype(l.spentHype, 5)}</td>
+                              <td>{l.valueUsd == null ? "—" : usd(l.valueUsd)}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                        <tfoot>
+                          <tr>
+                            <td>Total</td>
+                            <td>{sharesDisplay(quote.sharesWei)} {sym}</td>
+                            <td>{hype(quote.spentHype, 5)}</td>
+                            <td>{usd(quote.navUsd)}</td>
+                          </tr>
+                        </tfoot>
+                      </table>
+                    </div>
+                  )}
+
+                  <div className="ios-refresh-row">
+                    <button
+                      type="button"
+                      className="ios-link-btn"
+                      onClick={() => fetchQuote(false)}
+                      disabled={loading || busy}
+                    >
+                      {loading ? "Re-quoting…" : "↻ Refresh quote"}
+                    </button>
+                    <span>Simulated with <code>eth_call</code></span>
+                  </div>
+
+                  {/* ---------- Wallet / Action Buttons ---------- */}
+                  {demo ? (
+                    <div className="ios-demo-banner">
+                      <b>This is a sample invoice.</b> The quote above is live on Elysium; payments are disabled on the sample.{" "}
+                      <Link to="/new">Create your own payment link in 20 seconds →</Link>
+                    </div>
+                  ) : !account ? (
+                    <div className="ios-action-stack">
+                      <button
+                        type="button"
+                        className="btn btn-dark btn-ios-primary btn-block"
+                        onClick={connect}
+                        disabled={connecting}
+                      >
+                        {connecting ? "Connecting…" : "Connect wallet to pay"}
+                      </button>
+                      <p className="ios-caption center">
+                        MetaMask, Rabby, Coinbase Wallet or any browser wallet. Auto-switches to Elysium (99901).
+                      </p>
+                      {wErr && <div className="ios-alert-err" role="alert">{wErr}</div>}
+                    </div>
+                  ) : payState === "done" ? null : (
+                    <div className="ios-action-stack">
+                      <div className="ios-connected-bar">
+                        <span className="acct-chip"><i className="status-dot" /> {shortAddr(account)}</span>
+                        <button type="button" className="ios-link-btn" onClick={() => { setAccount(""); setPayErr(""); }}>
+                          Disconnect
+                        </button>
+                      </div>
+
+                      <button
+                        type="button"
+                        className="btn btn-dark btn-ios-primary btn-block"
+                        onClick={payHype}
+                        disabled={busy || loading}
+                      >
+                        {busy && paidWith === "hype"
+                          ? (payState === "sending" ? "Confirm in your wallet…" : "Confirming on Elysium…")
+                          : <>Pay with HYPE <small>· cap {hype(quote.maxHype)} HYPE</small></>}
+                      </button>
+
+                      <div className="ios-or-divider"><span>or if you already hold {sym}</span></div>
+
+                      <button
+                        type="button"
+                        className="btn btn-soft btn-ios-secondary btn-block"
+                        onClick={payShares}
+                        disabled={busy}
+                      >
+                        {busy && paidWith === "shares"
+                          ? (payState === "sending" ? "Confirm in your wallet…" : "Confirming on Elysium…")
+                          : <>Pay with {sharesDisplay(inv.s)} {sym} <small>· plain transfer</small></>}
+                      </button>
+
+                      <p className="ios-caption center">
+                        Needs a small amount of HYPE for gas on Elysium. Paying in shares is a single ERC-20 transfer.
+                      </p>
+                    </div>
+                  )}
+
+                  {payErr && <div className="ios-alert-err" role="alert"><b>Payment not sent.</b> {payErr}</div>}
+
+                  {txHash && (
+                    <div className={`tx-box ${payState === "done" ? "ok" : ""}`}>
+                      <span className="tx-k">{payState === "done" ? "Paid on-chain ✓" : "Transaction sent — confirming…"}</span>
+                      <a className="mono" href={explorerTx(txHash)} target="_blank" rel="noreferrer">{shortAddr(txHash)} ↗</a>
+                      {payState === "done" && (
+                        <p>{sharesDisplay(inv.s)} {sym} {paidWith === "shares" ? "transferred" : "minted"} to {shortAddr(inv.t)}.</p>
+                      )}
+                    </div>
+                  )}
+
+                  {payState === "done" && (
+                    <Link className="btn btn-dark btn-ios-primary btn-block" to="/new">
+                      Make your own payment link →
+                    </Link>
+                  )}
+                </>
+              )}
+            </div>
+
+            <details className="ios-disclosure ios-verify-card">
+              <summary>Verify this quote yourself</summary>
+              <p className="ios-caption">
+                Exact request this page makes — runs the same live Elysium simulation and returns the call your wallet signs.
+              </p>
+              <pre>{verifyCurl}</pre>
+              <p className="ios-caption">
+                Method, receipts and re-check commands: <a href={REPO_URL} target="_blank" rel="noreferrer">GitHub repository ↗</a>
+              </p>
+            </details>
+
+            <p className="ios-caption">
+              Independent entry for the Montra Holidays Composites track; not affiliated with or endorsed by Montra.
+              Quotes include pool fees &amp; price impact before gas; not financial advice.
+            </p>
+          </div>
         </div>
       </div>
     </div>

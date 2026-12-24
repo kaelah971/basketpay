@@ -3,7 +3,7 @@
 **Result:** pending (judging at the end of the holidays; winners announced 25 Dec 2026).
 **Track:** Composites (judged, $5,000 pool in mYIELD).
 **Date submitted:** pending (deadline Fri 25 Dec 2026, 00:00 UTC).
-**Links:** live https://basketpay-kaelah-s-projects.vercel.app/ · repo https://github.com/kaelah971/basketpay
+**Links:** live https://basketpay.vercel.app · repo https://github.com/kaelah971/basketpay
 
 Fill this after the result is published (or if the entry is not placed). Do not edit before then.
 

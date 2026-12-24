@@ -6,7 +6,7 @@ import { toFunctionSelector } from "viem";
 import fs from "node:fs";
 import path from "node:path";
 
-const BASE = (process.argv[2] || "https://basketpay-kaelah-s-projects.vercel.app").replace(/\/$/, "");
+const BASE = (process.argv[2] || "https://basketpay.vercel.app").replace(/\/$/, "");
 const CHROME = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
 const outDir = path.resolve(import.meta.dirname, "..", "docs", "screens");
 fs.mkdirSync(outDir, { recursive: true });
@@ -46,7 +46,7 @@ await page.route("https://rpc.elysium.kinetiq.xyz/**", async (route) => {
   return route.continue();
 });
 
-await page.goto(BASE + "/#/pay/" + b64, { waitUntil: "networkidle", timeout: 60000 });
+await page.goto(BASE + "/pay/" + b64, { waitUntil: "networkidle", timeout: 60000 });
 await page.waitForSelector(".pay-quote", { timeout: 40000 });
 await page.waitForTimeout(800);
 console.log("quote before connect:", (await page.locator(".pay-quote").innerText()).replace(/\n/g, " | ").slice(0, 180));

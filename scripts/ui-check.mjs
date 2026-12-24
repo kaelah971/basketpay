@@ -4,7 +4,7 @@ import { chromium } from "playwright-core";
 import fs from "node:fs";
 import path from "node:path";
 
-const BASE = (process.argv[2] || "https://basketpay-kaelah-s-projects.vercel.app").replace(/\/$/, "");
+const BASE = (process.argv[2] || "https://basketpay.vercel.app").replace(/\/$/, "");
 const CHROME = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
 const outDir = path.resolve(import.meta.dirname, "..", "docs", "screens");
 fs.mkdirSync(outDir, { recursive: true });
@@ -40,7 +40,7 @@ await page.waitForTimeout(400);
 await page.screenshot({ path: path.join(outDir, "home-proof.png") });
 
 // -------- create page --------
-await page.goto(BASE + "/#/new", { waitUntil: "networkidle" });
+await page.goto(BASE + "/new", { waitUntil: "networkidle" });
 await page.waitForTimeout(1500);
 await page.locator("#amt").fill("100");
 await page.locator("#memo").fill("Logo design — December 2026");
@@ -52,7 +52,7 @@ await page.locator("button[type=submit]").click();
 await page.waitForSelector(".link-box input");
 const link = await page.locator(".link-box input").inputValue();
 log("payment link length:", link.length, "->", link.slice(0, 90) + "…");
-if (!link.includes("#/pay/")) issues.push("create did not produce a pay link");
+if (!link.includes("/pay/")) issues.push("create did not produce a pay link");
 await page.screenshot({ path: path.join(outDir, "create-desktop.png"), fullPage: true });
 
 // -------- pay page --------
@@ -72,15 +72,13 @@ await page.waitForTimeout(300);
 await page.screenshot({ path: path.join(outDir, "pay-desktop-legs.png"), fullPage: true });
 
 // -------- invalid link --------
-await page.goto(BASE + "/#/pay/garbage", { waitUntil: "networkidle" });
+await page.goto(BASE + "/pay/garbage", { waitUntil: "networkidle" });
 await page.waitForTimeout(500);
 const invalidText = await page.locator("body").innerText();
 log("invalid link handled:", /not valid/i.test(invalidText));
 
-// -------- sample invoice (demo mode: no pay buttons) --------
-const samplePayload = { v: 1, c: "0xc76051ec06d24f434d8cca2929c90af32fee3a66", s: "10021038000000000000", y: "MEGACAP", m: "Logo design — December 2026 (sample invoice)", t: "0x000000000000000000000000000000000000dEaD", u: 100, d: 1, ts: 1798137600000 };
-const sampleB64 = Buffer.from(JSON.stringify(samplePayload), "utf8").toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-await page.goto(BASE + "/#/pay/" + sampleB64, { waitUntil: "networkidle" });
+// -------- sample invoice (clean /demo route, demo mode: no pay buttons) --------
+await page.goto(BASE + "/demo", { waitUntil: "networkidle" });
 await page.waitForSelector(".pay-quote", { timeout: 40000 });
 await page.waitForFunction(() => /10\.021038/.test(document.querySelector(".pay-card")?.innerText || ""), null, { timeout: 30000 }).catch(() => {});
 await page.waitForTimeout(600);

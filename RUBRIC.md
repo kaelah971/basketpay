@@ -42,7 +42,7 @@ Because Montra publishes no scoring table, the criteria below are what "most int
 - [x] Links (max 4): live site, GitHub repo, README/proof, X/demo (choose the strongest 4).
 - [ ] Telegram handle — needed from the user at submission.
 - [x] Public repo with licence (MIT) and no secrets: https://github.com/kaelah971/basketpay. `.env` not used; `.env.example` not needed.
-- [x] Live URL works in an incognito-style headless browser with no login: https://basketpay-kaelah-s-projects.vercel.app/ (Vercel SSO protection disabled 24 Dec; verified 200).
+- [x] Live URL works in an incognito-style headless browser with no login: https://basketpay.vercel.app (Vercel SSO protection disabled 24 Dec; verified 200).
 - [ ] Required X post? **Not required by the published rules** for the Composites track (the "What counts" rules and the 4-step entry form list none). Draft launch post in `LAUNCH.md` is optional reach.
 - [x] Demo video: not required by the form; a 75-second script is drafted in `LAUNCH.md` if the user wants to record one as an optional link.
 - [x] Multiple-submission rules: one entry here; same wallet can also place in Trade/Launch (not pursued; deadline too close).

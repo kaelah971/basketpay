@@ -1,5 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { FLAGSHIPS, REPO_URL, SAMPLE_INVOICE, apiJson, isAddress, loadComposites, sharesDisplay, shortAddr, usd, usdToSharesWei, costBps, hype, encodePayload, ZERO } from "../lib.js";
+import {
+  FLAGSHIPS, REPO_URL, apiJson, isAddress, loadComposites,
+  sharesDisplay, shortAddr, usd, usdToSharesWei, costBps, hype, encodePayload, ZERO,
+} from "../lib.js";
+import { Link } from "../App.jsx";
 
 export default function Create({ query }) {
   const [list, setList] = useState(null);
@@ -25,22 +29,26 @@ export default function Create({ query }) {
 
   useEffect(() => {
     let live = true;
-    loadComposites().then((d) => { if (live) setList(d.composites); }).catch((e) => { if (live) setListErr(e.message || "Could not load composites"); });
+    loadComposites()
+      .then((d) => { if (live) setList(d.composites); })
+      .catch((e) => { if (live) setListErr(e.message || "Could not load composites"); });
     return () => { live = false; };
   }, []);
 
-  const card = useMemo(() => (list || []).find((c) => c.address.toLowerCase() === basket.toLowerCase()), [list, basket]);
-  // Other composites are offered only when priced, trusted, zap-reachable and holding at least $100 of value.
-  // (In the 47-composite $100 sweep, smaller baskets quoted at +130 to +201,783 bps — not fair to offer as invoices.)
-  const others = useMemo(() => (list || []).filter((c) => !c.byMontra && c.valueUsd && c.trusted && !c.inKindOnly && c.heldUsd >= 100).slice(0, 30), [list]);
+  const card = useMemo(
+    () => (list || []).find((c) => c.address.toLowerCase() === basket.toLowerCase()),
+    [list, basket]
+  );
+  const others = useMemo(
+    () => (list || []).filter((c) => !c.byMontra && c.valueUsd && c.trusted && !c.inKindOnly && c.heldUsd >= 100).slice(0, 30),
+    [list]
+  );
 
-  // shares are fixed when the link is made, at the current share value
   const sharesWei = useMemo(() => {
     if (!card || !card.valueUsd || !(Number(amount) > 0)) return null;
     try { return usdToSharesWei(amount, card.valueUsd); } catch { return null; }
   }, [card, amount]);
 
-  // live preview of what the payer will send (simulated)
   useEffect(() => {
     if (!sharesWei) { setPreview(null); return; }
     let cancelled = false;
@@ -76,9 +84,11 @@ export default function Create({ query }) {
       ...(asGift ? { g: (giftMsg || "").trim().slice(0, 200) || "A gift for you." } : {}),
       ts: Date.now(),
     };
-    const link = `${window.location.origin}${window.location.pathname}#/pay/${encodePayload(payload)}`;
-    setMade({ link, payload, card, sharesWei });
+    const token = encodePayload(payload);
+    const link = `${window.location.origin}/pay/${token}`;
+    setMade({ link, token, payload, card, sharesWei });
     setCopied(false);
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
 
   async function copy() {
@@ -87,149 +97,306 @@ export default function Create({ query }) {
     catch { setErr("Copy failed — select the link text and copy it manually."); }
   }
 
+  const validPayee = isAddress(payee.trim()) && payee.trim().toLowerCase() !== ZERO;
+
   return (
-    <div className="page">
-      <div className="shell page-narrow">
-        <p className="eyebrow"><a href="#/" className="crumb">← Home</a></p>
-        <h1 className="page-title">Create a <em>payment link.</em></h1>
-        <p className="page-lead">
-          Pick the basket you want to be paid in and the wallet that should receive it. Your invoice is fixed in shares of
-          that basket; the client pays HYPE and the shares are minted straight to you.
-        </p>
+    <div className="ios-page">
+      <div className="shell ios-shell">
+        <div className="ios-topbar">
+          <Link to="/" className="ios-back">
+            <span className="ios-chev" aria-hidden="true">‹</span> Home
+          </Link>
+          <span className="ios-net-pill"><i className="status-dot" /> Elysium · 99901</span>
+        </div>
 
-        {!made && (
-          <form className="card form" onSubmit={makeLink}>
-            <div className="form-block">
-              <label className="field-label">You get paid in</label>
-              <div className="tabs tabs-4" role="tablist" aria-label="Basket">
-                {FLAGSHIPS.map((f) => {
-                  const c = (list || []).find((x) => x.address.toLowerCase() === f.address.toLowerCase());
-                  return (
-                    <button key={f.symbol} type="button" role="tab" aria-selected={basket === f.address.toLowerCase()} className={`tab tab-card ${basket === f.address.toLowerCase() ? "on" : ""}`} onClick={() => pickBasket(f.address.toLowerCase())}>
-                      <b>{f.symbol}</b>
-                      <span>{f.blurb}</span>
-                      <em>{c?.valueUsd ? `${usd(c.valueUsd)} / share` : "…"}</em>
-                    </button>
-                  );
-                })}
+        <div className="ios-header">
+          <h1 className="ios-title">Create a <em>payment link</em></h1>
+          <p className="ios-subtitle">
+            Fix your invoice in basket shares. Your client pays HYPE in one tap and shares mint straight to your wallet.
+          </p>
+        </div>
+
+        {!made ? (
+          <div className="ios-create-grid">
+            <form className="ios-form-col" onSubmit={makeLink}>
+              {/* Group 1: Basket picker */}
+              <div className="ios-section">
+                <div className="ios-section-title">1. Receive Basket</div>
+                <div className="ios-basket-grid" role="tablist" aria-label="Basket">
+                  {FLAGSHIPS.map((f) => {
+                    const c = (list || []).find((x) => x.address.toLowerCase() === f.address.toLowerCase());
+                    const active = basket === f.address.toLowerCase();
+                    return (
+                      <button
+                        key={f.symbol}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        className={`ios-basket-tile ${active ? "on" : ""}`}
+                        onClick={() => pickBasket(f.address.toLowerCase())}
+                      >
+                        <div className="ibt-top">
+                          <b>{f.symbol}</b>
+                          <span className={`ibt-radio ${active ? "on" : ""}`}>{active ? "✓" : ""}</span>
+                        </div>
+                        <span className="ibt-blurb">{f.blurb}</span>
+                        <em className="ibt-price">{c?.valueUsd ? `${usd(c.valueUsd)} / share` : "…"}</em>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {others.length > 0 && (
+                  <div className="ios-group ios-other-group">
+                    <label className="ios-row-select" htmlFor="other">
+                      <span>More composites</span>
+                      <select
+                        id="other"
+                        value={others.some((c) => c.address.toLowerCase() === basket) ? basket : ""}
+                        onChange={(e) => e.target.value && pickBasket(e.target.value)}
+                      >
+                        <option value="">{others.length} available</option>
+                        {others.map((c) => (
+                          <option key={c.address} value={c.address.toLowerCase()}>
+                            {c.symbol} — {c.name} · {usd(c.valueUsd)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+                )}
+                {!card && list && <p className="ios-caption">Loading basket…</p>}
+                {listErr && <p className="ios-err-inline">{listErr}</p>}
               </div>
-              {others.length > 0 && (
-                <div className="other-row">
-                  <label htmlFor="other" className="small-label">Or another zap-reachable composite</label>
-                  <select id="other" value={others.some((c) => c.address.toLowerCase() === basket) ? basket : ""} onChange={(e) => e.target.value && pickBasket(e.target.value)}>
-                    <option value="">Choose… ({others.length} available)</option>
-                    {others.map((c) => (
-                      <option key={c.address} value={c.address.toLowerCase()}>{c.symbol} — {c.name} · {usd(c.valueUsd)} / share</option>
-                    ))}
-                  </select>
-                  <p className="hint">Other composites appear only when priced, trusted, zap-reachable and holding at least $100 — smaller baskets took +1.3% to +2,000% to quote at $100 in our sweep.</p>
-                </div>
-              )}
-              {!card && list && <p className="hint">Loading basket…</p>}
-              {listErr && <p className="err">{listErr}</p>}
-            </div>
 
-            <div className="form-row">
-              <div className="form-block">
-                <label className="field-label" htmlFor="amt">Invoice amount (USD)</label>
-                <div className="amt-row small">
-                  <span className="amt-prefix">$</span>
-                  <input id="amt" type="number" min="1" max="100000" step="1" value={amount} onChange={(e) => { setAmount(e.target.value === "" ? "" : Number(e.target.value)); setMade(null); }} />
+              {/* Group 2: Invoice details (iOS grouped inset card) */}
+              <div className="ios-section">
+                <div className="ios-section-title">2. Invoice Details</div>
+                <div className="ios-group">
+                  <div className="ios-field-row ios-amt-field">
+                    <div className="ios-field-head">
+                      <label htmlFor="amt">Amount (USD)</label>
+                      {card?.valueUsd && sharesWei && (
+                        <span className="ios-shares-badge">
+                          = {sharesDisplay(sharesWei)} {card.symbol}
+                        </span>
+                      )}
+                    </div>
+                    <div className="ios-big-amt">
+                      <span>$</span>
+                      <input
+                        id="amt"
+                        type="number"
+                        min="1"
+                        max="100000"
+                        step="1"
+                        value={amount}
+                        onChange={(e) => { setAmount(e.target.value === "" ? "" : Number(e.target.value)); setMade(null); }}
+                      />
+                    </div>
+                    <div className="ios-chip-row">
+                      {[25, 50, 100, 500].map((v) => (
+                        <button
+                          key={v}
+                          type="button"
+                          className={`ios-pill-chip ${Number(amount) === v ? "on" : ""}`}
+                          onClick={() => { setAmount(v); setMade(null); }}
+                        >
+                          ${v}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="ios-field-row">
+                    <div className="ios-field-head">
+                      <label htmlFor="payee">Pay to wallet</label>
+                      {validPayee && <span className="ios-valid-pill">✓ Valid address</span>}
+                    </div>
+                    <input
+                      id="payee"
+                      className="ios-text-input mono"
+                      type="text"
+                      inputMode="text"
+                      autoComplete="off"
+                      spellCheck="false"
+                      placeholder="0x… your Elysium wallet address"
+                      value={payee}
+                      onChange={(e) => { setPayee(e.target.value); setMade(null); }}
+                    />
+                  </div>
+
+                  <div className="ios-field-row">
+                    <div className="ios-field-head">
+                      <label htmlFor="memo">Memo</label>
+                      <span className="ios-opt">Shown on invoice</span>
+                    </div>
+                    <input
+                      id="memo"
+                      className="ios-text-input"
+                      type="text"
+                      maxLength={160}
+                      value={memo}
+                      onChange={(e) => setMemo(e.target.value)}
+                      placeholder="Design work — December 2026"
+                    />
+                  </div>
+
+                  <div className="ios-field-row ios-switch-row">
+                    <div className="ios-switch-copy">
+                      <b>Send as a Gift Card</b>
+                      <span>Adds a festive card and note to the pay sheet</span>
+                    </div>
+                    <label className="ios-switch" aria-label="Make it a gift">
+                      <input
+                        type="checkbox"
+                        checked={asGift}
+                        onChange={(e) => { setAsGift(e.target.checked); setMade(null); }}
+                      />
+                      <span className="ios-slider" />
+                    </label>
+                  </div>
+
+                  {asGift && (
+                    <div className="ios-field-row ios-gift-reveal">
+                      <label htmlFor="giftMsg" className="ios-small-lbl">Gift message</label>
+                      <input
+                        id="giftMsg"
+                        type="text"
+                        className="ios-text-input"
+                        maxLength={200}
+                        value={giftMsg}
+                        onChange={(e) => setGiftMsg(e.target.value)}
+                        placeholder="Happy holidays…"
+                      />
+                    </div>
+                  )}
                 </div>
-                <p className="hint">
-                  {card?.valueUsd && sharesWei ? <>Fixes <b>{sharesDisplay(sharesWei)} {card.symbol}</b> at today's {usd(card.valueUsd)} per share. The dollar value of those shares moves with the basket until it is paid.</> : "Enter an amount."}
+                <p className="ios-caption">
+                  Shares are fixed at today’s {card?.valueUsd ? usd(card.valueUsd) : "current"} per share. BasketPay never holds funds or asks for a key.
                 </p>
               </div>
-              <div className="form-block">
-                <label className="field-label" htmlFor="payee">Pay to this wallet</label>
-                <input id="payee" className="mono-input" type="text" inputMode="text" autoComplete="off" spellCheck="false" placeholder="0x… your wallet address" value={payee} onChange={(e) => { setPayee(e.target.value); setMade(null); }} />
-                <p className="hint">Use a wallet you control on Elysium (chain 99901). BasketPay never holds it or asks for a key.</p>
+
+              {err && <div className="ios-alert-err" role="alert">{err}</div>}
+
+              <button type="submit" className="btn btn-dark btn-ios-primary btn-block">
+                Create Payment Link
+              </button>
+              <p className="ios-caption center">
+                Free · No sign-up · Everything lives inside the link URL.
+              </p>
+            </form>
+
+            {/* Sticky iOS Live Preview Column */}
+            <aside className="ios-preview-col">
+              <div className="ios-section-title">Live Settlement Preview</div>
+              <div className="ios-sheet-card pv">
+                <div className="ios-sheet-card-head">
+                  <span>{asGift ? "🎁 Gift Preview" : "Invoice Preview"}</span>
+                  <span className="ios-live-mini">
+                    <i className="status-dot" /> {pvLoading ? "Re-quoting…" : "Live"}
+                  </span>
+                </div>
+
+                <div className="ios-pv-hero">
+                  <span className="ios-pv-k">You receive</span>
+                  <strong className="ios-pv-val">
+                    {sharesWei && card ? `${sharesDisplay(sharesWei)} ${card.symbol}` : "—"}
+                  </strong>
+                  <small>
+                    {preview
+                      ? `Redeemable for ${usd(preview.navUsd)}`
+                      : (amount ? `Fixed at ${usd(amount)}` : "Enter an amount")}
+                  </small>
+                </div>
+
+                <div className="ios-kv-list">
+                  <div className="ios-kv">
+                    <span>Client pays right now</span>
+                    <b>
+                      {preview ? `${hype(preview.spentHype)} HYPE` : "…"}
+                      {preview && <small> ({usd(preview.spendUsd)})</small>}
+                    </b>
+                  </div>
+                  <div className="ios-kv">
+                    <span>All-in cost</span>
+                    <b className={(preview?.executionCostBps ?? 0) > 50 ? "warn" : "good"}>
+                      {preview ? costBps(preview.executionCostBps) : "—"}
+                      {preview && <small> before gas</small>}
+                    </b>
+                  </div>
+                  <div className="ios-kv">
+                    <span>Recipient wallet</span>
+                    <b className="mono">{validPayee ? shortAddr(payee.trim()) : "Enter 0x…"}</b>
+                  </div>
+                  <div className="ios-kv">
+                    <span>Memo</span>
+                    <b className="truncate">{memo || "Payment"}</b>
+                  </div>
+                </div>
               </div>
-            </div>
 
-            <div className="form-block">
-              <label className="field-label" htmlFor="memo">What is it for? <span className="opt">shown on the invoice</span></label>
-              <input id="memo" type="text" maxLength={160} value={memo} onChange={(e) => setMemo(e.target.value)} placeholder="Design work — December 2026" />
-            </div>
+              <div className="ios-info-group">
+                <div className="ios-info-item">
+                  <strong>1-tap client checkout</strong>
+                  <p>Client pays HYPE via Montra’s zap or transfers shares directly if they already hold {card?.symbol || "the basket"}.</p>
+                </div>
+                <div className="ios-info-item">
+                  <strong>Zero custody</strong>
+                  <p>Shares mint straight to your wallet. Redeem anytime on <a href="https://composites.montramarkets.xyz" target="_blank" rel="noreferrer">Composites ↗</a>.</p>
+                </div>
+                <div className="ios-info-item">
+                  <strong>Verified on Elysium</strong>
+                  <p>12/12 bounded mainnet simulations passed · 28.5 bps median at $100. <a href={REPO_URL} target="_blank" rel="noreferrer">Receipts ↗</a></p>
+                </div>
+              </div>
+            </aside>
+          </div>
+        ) : (
+          /* iOS Share Sheet / Payment Link Ready */
+          <div className="ios-made-wrap">
+            <div className="ios-sheet-card made">
+              <div className="ios-made-icon" aria-hidden="true">✓</div>
+              <h2>Payment link ready</h2>
+              <p className="ios-made-sub">
+                Send this link to your client. When paid, <b>{sharesDisplay(made.sharesWei)} {made.card.symbol}</b>{" "}
+                mints directly to <code className="mono">{shortAddr(made.payload.t)}</code>.
+              </p>
 
-            <div className="gift-box">
-              <label className="check">
-                <input type="checkbox" checked={asGift} onChange={(e) => { setAsGift(e.target.checked); setMade(null); }} />
-                <span><b>Make it a gift</b> — adds a card and message to the pay page. The payment works exactly the same.</span>
-              </label>
-              {asGift && (
-                <input type="text" className="gift-input" maxLength={200} value={giftMsg} onChange={(e) => setGiftMsg(e.target.value)} placeholder="Happy holidays…" aria-label="Gift message" />
+              <div className="link-box">
+                <input readOnly value={made.link} onFocus={(e) => e.target.select()} aria-label="Payment link" />
+                <button type="button" className="btn btn-dark btn-pill" onClick={copy}>
+                  {copied ? "Copied ✓" : "Copy Link"}
+                </button>
+              </div>
+
+              <div className="ios-made-actions">
+                <Link className="btn btn-dark btn-ios-primary" to={`/pay/${made.token}`}>
+                  Open Payment Page →
+                </Link>
+                <button
+                  type="button"
+                  className="btn btn-soft btn-ios-secondary"
+                  onClick={() => { setMade(null); setErr(""); }}
+                >
+                  Edit Invoice
+                </button>
+              </div>
+
+              {made.payload.g && (
+                <div className="ios-gift-note">🎁 Gift card enabled: <em>“{made.payload.g}”</em></div>
               )}
-            </div>
 
-            {preview && card && (
-              <div className="pv">
-                <div>
-                  <span className="pv-k">Client pays right now</span>
-                  <b>{hype(preview.spentHype)} HYPE <small>({usd(preview.spendUsd)})</small></b>
-                </div>
-                <div>
-                  <span className="pv-k">You receive</span>
-                  <b>{sharesDisplay(preview.sharesWei)} {preview.composite.symbol} <small>redeemable for {usd(preview.navUsd)}</small></b>
-                </div>
-                <div>
-                  <span className="pv-k">All-in cost</span>
-                  <b>{costBps(preview.executionCostBps)} <small>before gas · live simulation</small></b>
-                </div>
-                {pvLoading && <span className="pv-load">re-quoting…</span>}
-              </div>
-            )}
-
-            {err && <p className="err form-err" role="alert">{err}</p>}
-            <div className="form-submit">
-              <button type="submit" className="btn btn-ink btn-lg">Create payment link</button>
-              <span className="hint">Free. No sign-up. The link lives in the URL; nothing is uploaded.</span>
+              <details className="ios-disclosure">
+                <summary>What is inside the link?</summary>
+                <pre>{JSON.stringify(made.payload, null, 2)}</pre>
+                <p className="ios-caption">
+                  Only the composite address, share amount, your wallet address, dollar amount and memo. Nothing secret or stored on a server.
+                </p>
+              </details>
             </div>
-          </form>
-        )}
-
-        {made && (
-          <div className="card made">
-            <div className="made-head">
-              <span className="made-check">✓</span>
-              <div>
-                <h2>Your payment link is ready.</h2>
-                <p>Send it to your client. When they pay, <b>{sharesDisplay(made.sharesWei)} {made.card.symbol}</b> are minted straight to {shortAddr(made.payload.t)}.</p>
-              </div>
-            </div>
-            <div className="link-box">
-              <input readOnly value={made.link} onFocus={(e) => e.target.select()} aria-label="Payment link" />
-              <button type="button" className="btn btn-ink" onClick={copy}>{copied ? "Copied ✓" : "Copy link"}</button>
-            </div>
-            <div className="made-actions">
-              <a className="btn btn-gold" href={`#/pay/${encodePayload(made.payload)}`}>Open the payment page →</a>
-              <button type="button" className="btn btn-ghost" onClick={() => { setMade(null); setErr(""); }}>Edit invoice</button>
-            </div>
-            {made.payload.g && (
-              <p className="hint">🎁 Gift card enabled: <em>“{made.payload.g}”</em></p>
-            )}
-            <details className="details">
-              <summary>What is inside the link?</summary>
-              <pre>{JSON.stringify(made.payload, null, 2)}</pre>
-              <p className="hint">Only the composite address, the share amount, your wallet address, the amount and the memo. Nothing secret — treat the link like an invoice you would email.</p>
-            </details>
           </div>
         )}
-
-        <div className="explain-row">
-          <div>
-            <h3>When your client opens it</h3>
-            <p>They see the invoice, the live quote in HYPE, and two ways to pay: <b>pay with HYPE</b> (one zap call, shares minted to you) or, if they already hold the basket, <b>pay in shares</b> (a plain token transfer). No account, no email, no BasketPay custody.</p>
-          </div>
-          <div>
-            <h3>What you do afterwards</h3>
-            <p>Nothing. The shares sit in your wallet as a normal ERC-20. Redeem them for the tokens inside on the <a href="https://composites.montramarkets.xyz" target="_blank" rel="noreferrer">Composites site</a> or sell them in the composite's pool whenever you like.</p>
-          </div>
-          <div>
-            <h3>Proof it works</h3>
-            <p>12 of 12 bounded mainnet simulations passed at $25, $100 and $500. Median all-in cost on a $100 invoice was 28.5 bps over redeem value. <a href={REPO_URL} target="_blank" rel="noreferrer">Read the receipts ↗</a></p>
-          </div>
-        </div>
       </div>
     </div>
   );

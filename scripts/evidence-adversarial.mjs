@@ -5,7 +5,7 @@ import path from "node:path";
 import { quotePayment, getCompositeDetail, probeZapIn, buildRoutes, compositeAbi, client, ADDR, ONE_SHARE, api } from "../lib/montra.js";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
-const PROD = process.env.BP_URL || "https://basketpay-kaelah-s-projects.vercel.app";
+const PROD = process.env.BP_URL || "https://basketpay.vercel.app";
 const ZERO = "0x0000000000000000000000000000000000000000";
 const DEAD = "0x000000000000000000000000000000000000dEaD";
 const MEGACAP = "0xc76051ec06d24f434d8cca2929c90af32fee3a66";

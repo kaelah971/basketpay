@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { FLAGSHIPS, SAMPLE_INVOICE, apiJson, loadComposites, usd, hype, costBps, sharesDisplay, usdToSharesWei, REPO_URL } from "../lib.js";
-import { go } from "../App.jsx";
+import { Link, go } from "../App.jsx";
 import proof from "../../evidence/receipts/quotes-summary.json";
 import sweep from "../../evidence/receipts/sweep-summary.json";
 import sweepPre from "../../evidence/receipts/sweep-summary-pre-fix.json";
@@ -11,17 +11,16 @@ import forward from "../../evidence/receipts/quotes-forward-summary.json";
 const agg = proof.aggregates;
 const fwdAgg = forward.aggregates;
 const SIZE_ROWS = proof.cases.filter((c) => !c.error);
-// Real single zap calls only (not the Multicall3 batch, not the sell) — two historical buys of MEGACAP and COMPUTE.
 const singleBuys = gas.txs.filter((t) => t.kind === "buy" && t.to.toLowerCase() === "0x8d92c4691a737840c7555fc00fbbb84df5190490");
 const gasLow = Math.min(...singleBuys.map((t) => t.feeUsd));
 const gasHigh = Math.max(...singleBuys.map((t) => t.feeUsd));
 
 function FallbackWeights({ symbol }) {
   const w = {
-    MEGACAP: [["wSPYx", 40], ["wQQQx", 30], ["wNVDAx", 30]],
-    COMPUTE: [["wNVDAx", 32], ["EQSPCX", 26], ["EQANT", 23], ["EQMU", 19]],
-    BEDROCK: [["WHYPE", 53], ["KNTQ", 28], ["MONTRA", 19]],
-    ELON: [["EQSPCX", 55], ["EQTSLA", 45]],
+    MEGACAP: [["wSPYx", 4000], ["wQQQx", 3000], ["wNVDAx", 3000]],
+    COMPUTE: [["wNVDAx", 3200], ["EQSPCX", 2600], ["EQANT", 2300], ["EQMU", 1900]],
+    BEDROCK: [["WHYPE", 5300], ["KNTQ", 2800], ["MONTRA", 1900]],
+    ELON: [["EQSPCX", 5500], ["EQTSLA", 4500]],
   }[symbol] || [];
   return <CompositionBar legs={w.map(([s, bps]) => ({ symbol: s, weightBps: bps }))} />;
 }
@@ -91,88 +90,313 @@ export default function Home() {
     return () => clearTimeout(t);
   }, [debounced, shareValue, flagship.address]);
 
-  const weights = card && card.legs && card.legs.length ? card.legs : null;
+  const otherCount = useMemo(
+    () => (list || []).filter((c) => !c.byMontra && c.valueUsd && c.trusted && !c.inKindOnly && c.heldUsd >= 100).length,
+    [list]
+  );
 
   return (
-    <div>
+    <div className="landing">
       {/* ---------------- HERO ---------------- */}
       <section className="hero">
-        <div className="shell hero-grid">
-          <div className="hero-copy">
-            <p className="eyebrow"><span className="tag-dot" /> Montra Holidays · Composites track</p>
-            <h1>Get paid in<br /><em>a whole basket.</em></h1>
-            <p className="lead">
-              Invoice in dollars. Let your client pay in HYPE. The money lands in your wallet as a share of
-              <strong> MEGACAP, COMPUTE, BEDROCK or ELON</strong> — one wallet signature, no new contracts, no custody.
-            </p>
-            <div className="hero-cta">
-              <a className="btn btn-ink btn-lg" href="#/new">Create a payment link</a>
-              <button type="button" className="btn btn-ghost btn-lg" onClick={() => document.getElementById("quote")?.scrollIntoView({ behavior: "smooth" })}>Try a live quote</button>
-            </div>
-            <a className="sample-link" href={SAMPLE_INVOICE}>or open a sample invoice — payments disabled, no wallet needed →</a>
-            <ul className="hero-points">
-              <li><b>1 signature</b> from the payer. HYPE in, shares out.</li>
-              <li><b>Your wallet</b> holds the shares from the first block. No escrow.</li>
-              <li><b>Redeem any time</b> for the tokens inside, at the contracts' own price.</li>
-            </ul>
+        <div className="shell hero-center">
+          <div className="status-pill">
+            <span className="status-dot" />
+            Live on Elysium · Montra Composites
           </div>
 
-          <div className="hero-card" aria-hidden="true">
-            <div className="ticket">
-              <div className="ticket-top">
-                <span className="ticket-kicker">INVOICE · #001</span>
-                <span className="ticket-status">UNPAID</span>
-              </div>
-              <p className="ticket-memo">Design work — December 2026</p>
-              <div className="ticket-row"><span>Billed to</span><b>Acme Studio</b></div>
-              <div className="ticket-row"><span>Amount</span><b>$100.00</b></div>
-              <div className="ticket-rule" />
-              <div className="ticket-row ticket-pay"><span>Pay in</span><b>HYPE → 10.02 MEGACAP</b></div>
-              <div className="ticket-to"><span>Lands in your wallet</span><code>0x9a4f…21c8</code></div>
-              <div className="ticket-stamp">paid in a basket</div>
+          <h1 className="hero-title">
+            Get paid in<br />
+            a whole <em>basket.</em>
+          </h1>
+
+          <p className="hero-sub">
+            Invoice in dollars. Let clients pay HYPE. Shares of MEGACAP, COMPUTE, BEDROCK or ELON
+            land straight in your wallet — one signature, no new contracts, no custody.
+          </p>
+
+          <div className="hero-actions">
+            <Link className="btn btn-dark btn-pill btn-lg" to="/new">Create a Payment Link</Link>
+            <Link className="btn btn-soft btn-pill btn-lg" to={SAMPLE_INVOICE}>Open Sample Invoice</Link>
+          </div>
+
+          <div className="trust-row">
+            <div className="avatar-stack" aria-hidden="true">
+              <span className="av av-1">S</span>
+              <span className="av av-2">Q</span>
+              <span className="av av-3">N</span>
+              <span className="av av-4">H</span>
             </div>
-            <div className="hero-orbit o1">wSPYx</div>
-            <div className="hero-orbit o2">wNVDAx</div>
-            <div className="hero-orbit o3">wQQQx</div>
+            <p>
+              <strong>{agg.boundedSuccess}/{agg.cases} mainnet simulations</strong> · {agg.medianCostBpsAt100} bps median · 0 new contracts
+            </p>
+          </div>
+
+          {/* Centerpiece iOS-style floating Wallet Card */}
+          <div className="hero-stage" aria-hidden="true">
+            <div className="float-badge fb-left">
+              <span className="fb-dot seg-0" /> wSPYx <b>40%</b>
+            </div>
+            <div className="float-badge fb-right">
+              <span className="fb-dot seg-1" /> wNVDAx <b>30%</b>
+            </div>
+            <div className="float-badge fb-bottom">
+              <span className="fb-dot seg-2" /> wQQQx <b>30%</b>
+            </div>
+
+            <div className="ios-hero-sheet">
+              <div className="ios-sheet-handle" />
+              <div className="ios-sheet-top">
+                <div className="ios-sheet-brand">
+                  <span className="ios-app-icon">BP</span>
+                  <div>
+                    <strong>BasketPay</strong>
+                    <span>Elysium · Chain 99901</span>
+                  </div>
+                </div>
+                <span className="ios-pill-green">1 signature</span>
+              </div>
+
+              <div className="ios-sheet-amount">
+                <span>Invoice settled as</span>
+                <strong>10.02 <em>MEGACAP</em></strong>
+                <small>$100.00 · Design work — Dec 2026</small>
+              </div>
+
+              <div className="ios-sheet-rows">
+                <div><span>Client sends</span><b>1.47 HYPE</b></div>
+                <div><span>Lands directly in</span><code>0x9a4f…21c8</code></div>
+                <div><span>Protocol</span><b>CompositeZapV3</b></div>
+              </div>
+
+              <div className="ios-sheet-footer">
+                <span className="ios-check-pill">✓ Minted straight to your wallet</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ---------------- EDITORIAL STATEMENT ---------------- */}
+      <section className="statement-band">
+        <div className="shell">
+          <p className="statement">
+            <span>Invoice in dollars</span>
+            <span className="inline-chip">
+              <i className="ic-dot seg-0" />
+              <b>$100</b>
+              <small>MEGACAP</small>
+            </span>
+            <span>settled on-chain,</span>{" "}
+            <br className="br-desktop" />
+            <span>one signature</span>
+            <span className="inline-chip">
+              <i className="ic-dot seg-1" />
+              <b>HYPE</b>
+              <small>→ zapIn</small>
+            </span>
+            <span className="muted-span">no new contracts, zero custody,</span>{" "}
+            <br className="br-desktop" />
+            <span className="muted-span">and redeemable anytime</span>
+            <span className="inline-chip">
+              <i className="ic-dot seg-2" />
+              <b>{sweep.succeeded}/{sweep.attempted}</b>
+              <small>baskets</small>
+            </span>
+          </p>
+        </div>
+      </section>
+
+      {/* ---------------- HOW IT WORKS (Reference Split Cards) ---------------- */}
+      <section className="section" id="how">
+        <div className="shell">
+          <div className="center-head">
+            <h2>How it <em>Works</em></h2>
+            <p>
+              We’ve stripped basket payments down to what matters most — a thin, non-custodial interface
+              over Montra’s official <code>CompositeZapV3</code>.
+            </p>
+          </div>
+
+          <div className="process-stack">
+            {/* Step 1 */}
+            <article className="process-card">
+              <div className="process-copy">
+                <span className="step-circle">1</span>
+                <h3>Create a Payment Link</h3>
+                <p>
+                  Pick a basket, set your dollar invoice, and paste your wallet address. The invoice fixes
+                  exact basket shares right inside the URL — no account and no server holding your money.
+                </p>
+                <div className="process-meta">Stateless link · ~20 seconds · Free</div>
+              </div>
+              <div className="process-visual">
+                <div className="mock-chat">
+                  <div className="chat-row">
+                    <span className="chat-av a1">C</span>
+                    <div className="bubble bubble-in">Ready to settle the December design invoice?</div>
+                  </div>
+                  <div className="chat-row">
+                    <span className="chat-av a1">C</span>
+                    <div className="bubble bubble-in">Send me your wallet or payment link.</div>
+                  </div>
+                  <div className="chat-row out">
+                    <div className="bubble bubble-card">
+                      <span className="bc-k">basketpay.vercel.app/pay/…</span>
+                      <b>$100.00 → 10.02 MEGACAP</b>
+                      <small>Tap to pay with HYPE · 1 signature</small>
+                    </div>
+                    <span className="chat-av a2">You</span>
+                  </div>
+                  <div className="chat-row">
+                    <span className="chat-av a1">C</span>
+                    <div className="bubble bubble-in">Done — paid in one tap!</div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            {/* Step 2 */}
+            <article className="process-card">
+              <div className="process-copy">
+                <span className="step-circle">2</span>
+                <h3>Client Pays in HYPE</h3>
+                <p>
+                  They open the link, see a live Elysium quote with a strict slippage cap, and sign once.
+                  Montra’s zap buys each token along the best route, mints the shares to your wallet, and
+                  refunds any unused HYPE in the same transaction.
+                </p>
+                <div className="process-meta">1 signature · +1% leg cap · 10-min deadline</div>
+              </div>
+              <div className="process-visual">
+                <div className="mock-sheet">
+                  <div className="ms-head">
+                    <span className="ms-title">Pay Invoice</span>
+                    <span className="ms-live"><i className="status-dot" /> Elysium</span>
+                  </div>
+                  <div className="ms-hero">
+                    <span>Payer sends</span>
+                    <strong>1.4692 <small>HYPE</small></strong>
+                    <em>≈ $100.49 · Cap 1.4839 HYPE</em>
+                  </div>
+                  <div className="ms-list">
+                    <div><span>Route</span><b>CompositeZapV3.zapIn</b></div>
+                    <div><span>All-in cost</span><b className="txt-green">+28.5 bps median</b></div>
+                  </div>
+                  <div className="ms-btn">Confirm with Wallet</div>
+                </div>
+              </div>
+            </article>
+
+            {/* Step 3 */}
+            <article className="process-card">
+              <div className="process-copy">
+                <span className="step-circle">3</span>
+                <h3>Shares Land in Your Wallet</h3>
+                <p>
+                  No escrow, no claiming, and no manual swaps. You hold a standard ERC-20 composite share
+                  from the first block — keep it, sell it, or redeem in kind on{" "}
+                  <a href="https://composites.montramarkets.xyz" target="_blank" rel="noreferrer">
+                    composites.montramarkets.xyz
+                  </a>{" "}
+                  anytime with zero protocol fee.
+                </p>
+                <div className="process-meta">Non-custodial · Always redeemable in kind</div>
+              </div>
+              <div className="process-visual">
+                <div className="mock-wallet">
+                  <div className="mw-notif">
+                    <span className="mw-badge">✓</span>
+                    <div>
+                      <strong>Payment Received</strong>
+                      <span>+10.021038 MEGACAP minted to 0x9a4f…21c8</span>
+                    </div>
+                  </div>
+                  <div className="mw-card">
+                    <div className="mw-card-top">
+                      <span>Underlying Basket</span>
+                      <b>$100.00 NAV</b>
+                    </div>
+                    <div className="mw-bar">
+                      <span className="seg-0" style={{ width: "40%" }} />
+                      <span className="seg-1" style={{ width: "30%" }} />
+                      <span className="seg-2" style={{ width: "30%" }} />
+                    </div>
+                    <div className="mw-pills">
+                      <span><i className="dot seg-0" />wSPYx 40%</span>
+                      <span><i className="dot seg-1" />wQQQx 30%</span>
+                      <span><i className="dot seg-2" />wNVDAx 30%</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
           </div>
         </div>
       </section>
 
       {/* ---------------- LIVE QUOTE ---------------- */}
-      <section className="band" id="quote">
+      <section className="section" id="quote">
         <div className="shell">
-          <div className="section-head">
-            <div>
-              <p className="eyebrow">Live, from the chain</p>
-              <h2>A $100 invoice, quoted <em>right now.</em></h2>
-            </div>
-            <p className="section-note">
-              Every number below comes from a real simulation (<code>eth_call</code>) of the official Montra zap against
-              current Elysium state. Nothing is mocked and nothing is sent.
+          <div className="center-head">
+            <span className="eyebrow-pill"><i className="status-dot" /> Live, from the chain</span>
+            <h2>A $100 invoice, quoted <em>right now.</em></h2>
+            <p>
+              Every number below comes from a real <code>eth_call</code> simulation of Montra’s official zap
+              against current Elysium state. Nothing is mocked and nothing is sent.
             </p>
           </div>
 
-          <div className="quote-wrap">
+          <div className="quote-shell">
             <div className="quote-controls">
-              <label className="field-label">Get paid in</label>
-              <div className="tabs" role="tablist" aria-label="Basket">
+              <div className="ios-group-label">Get paid in</div>
+              <div className="ios-seg" role="tablist" aria-label="Basket">
                 {FLAGSHIPS.map((f) => (
-                  <button key={f.symbol} type="button" role="tab" aria-selected={symbol === f.symbol} className={`tab ${symbol === f.symbol ? "on" : ""}`} onClick={() => setSymbol(f.symbol)}>
+                  <button
+                    key={f.symbol}
+                    type="button"
+                    role="tab"
+                    aria-selected={symbol === f.symbol}
+                    className={`ios-seg-btn ${symbol === f.symbol ? "on" : ""}`}
+                    onClick={() => setSymbol(f.symbol)}
+                  >
                     {f.symbol}
                   </button>
                 ))}
               </div>
-              <label className="field-label" htmlFor="usdAmt">Invoice amount (USD)</label>
-              <div className="amt-row">
-                <span className="amt-prefix">$</span>
-                <input id="usdAmt" type="number" min="1" max="100000" step="1" value={amount} onChange={(e) => setAmount(e.target.value === "" ? "" : Number(e.target.value))} className="amt-input" />
+
+              <div className="ios-input-group">
+                <label className="ios-group-label" htmlFor="usdAmt">Invoice amount (USD)</label>
+                <div className="ios-amt-box">
+                  <span className="ios-amt-prefix">$</span>
+                  <input
+                    id="usdAmt"
+                    type="number"
+                    min="1"
+                    max="100000"
+                    step="1"
+                    value={amount}
+                    onChange={(e) => setAmount(e.target.value === "" ? "" : Number(e.target.value))}
+                    className="ios-amt-input"
+                  />
+                </div>
+                <div className="ios-chip-row">
+                  {[25, 100, 500].map((v) => (
+                    <button
+                      key={v}
+                      type="button"
+                      className={`ios-pill-chip ${Number(amount) === v ? "on" : ""}`}
+                      onClick={() => setAmount(v)}
+                    >
+                      ${v}
+                    </button>
+                  ))}
+                </div>
               </div>
-              <div className="chips">
-                {[25, 100, 500].map((v) => (
-                  <button key={v} type="button" className={`chip ${Number(amount) === v ? "on" : ""}`} onClick={() => setAmount(v)}>${v}</button>
-                ))}
-              </div>
-              <p className="ctrl-note">{flagship.name} — {flagship.blurb}</p>
+
+              <p className="ctrl-note">
+                <strong>{flagship.name}</strong> — {flagship.blurb}
+              </p>
             </div>
 
             <div className="quote-card">
@@ -180,97 +404,70 @@ export default function Home() {
               {listErr && <p className="err">Could not reach the Montra API. Try refreshing.</p>}
               {shareValue && !err && (
                 <>
-                  <div className="q-line q-main">
+                  <div className="q-block">
                     <span className="q-k">Payer sends</span>
                     <span className={`q-v ${loading ? "dim" : ""}`}>{quote ? `${hype(quote.spentHype)} HYPE` : "…"}</span>
-                    <span className="q-sub">{quote ? `≈ ${usd(quote.spendUsd)} · cap ${hype(quote.maxHype)} HYPE` : ""}</span>
+                    <span className="q-sub">{quote ? `≈ ${usd(quote.spendUsd)} · wallet cap ${hype(quote.maxHype)} HYPE` : "Simulating route…"}</span>
                   </div>
-                  <div className="q-arrow">↓</div>
-                  <div className="q-line">
+
+                  <div className="q-divider"><span>↓</span></div>
+
+                  <div className="q-block">
                     <span className="q-k">You receive</span>
                     <span className={`q-v2 ${loading ? "dim" : ""}`}>{quote ? `${sharesDisplay(quote.sharesWei)} ${quote.composite.symbol}` : "…"}</span>
                     <span className="q-sub">{quote ? `Redeemable for ${usd(quote.navUsd)} of the underlying tokens` : ""}</span>
                   </div>
+
                   <div className="q-grid">
-                    <div><span>All-in cost vs redeem value</span><b className={(quote?.executionCostBps ?? 0) > 50 ? "warn" : "good"}>{quote ? costBps(quote.executionCostBps) : "—"}</b></div>
+                    <div>
+                      <span>All-in cost vs redeem</span>
+                      <b className={(quote?.executionCostBps ?? 0) > 50 ? "warn" : "good"}>
+                        {quote ? costBps(quote.executionCostBps) : "—"}
+                      </b>
+                    </div>
                     <div><span>Network</span><b>Elysium · 99901</b></div>
                     <div><span>Quoted at block</span><b>{quote?.asOfBlock ? Number(quote.asOfBlock).toLocaleString("en-US") : "—"}</b></div>
                     <div><span>Trusted value</span><b>{quote?.trusted ? "Yes" : "No"}</b></div>
                   </div>
+
                   <div className="q-foot">
-                    <span className="live-dot" /> {loading ? "Re-quoting…" : "Live simulation · pool fees included · gas excluded"}
+                    <span className="status-dot" />
+                    {loading ? "Re-quoting…" : "Live eth_call simulation · pool fees included · gas excluded"}
                   </div>
                 </>
               )}
               {err && <p className="err">Quote failed: {err}</p>}
               <div className="q-actions">
-                <button type="button" className="btn btn-ink" onClick={() => go(`#/new?b=${symbol}&usd=${Number(amount) || 100}`)}>Make this a payment link →</button>
+                <button
+                  type="button"
+                  className="btn btn-dark btn-pill btn-block"
+                  onClick={() => go(`/new?b=${symbol}&usd=${Number(amount) || 100}`)}
+                >
+                  Make this a payment link →
+                </button>
               </div>
             </div>
           </div>
-          <p className="fineprint">
-            The cost is what the zap charges in pool fees and price impact before gas. A negative cost means the route was
-            briefly cheaper than the basket's redeem value. Quotes move; the pay page re-quotes before you sign.
+
+          <p className="section-footnote">
+            Cost is what the zap charges in pool fees and price impact before gas. A negative cost means the route
+            was briefly cheaper than redeem value. Quotes move; the pay page always re-quotes before signing.
           </p>
         </div>
       </section>
 
-      {/* ---------------- HOW IT WORKS ---------------- */}
-      <section className="band band-alt" id="how">
-        <div className="shell">
-          <div className="section-head">
-            <div>
-              <p className="eyebrow">How it works</p>
-              <h2>Three steps. <em>No new contracts.</em></h2>
-            </div>
-            <p className="section-note">
-              BasketPay is a thin, non-custodial front end over the contracts Montra already deployed. The payment is one
-              call to the official <code>CompositeZapV3</code>.
-            </p>
-          </div>
-          <div className="steps">
-            <div className="step">
-              <span className="step-n">01</span>
-              <h3>Make a link</h3>
-              <p>Pick a basket, enter the invoice amount and paste the wallet you want to be paid at. Your invoice is fixed in shares of that basket — e.g. <b>10.021038 MEGACAP</b> — and the link carries everything; there is no account and no server holding your money.</p>
-              <div className="mini mini-1"><span>#/pay/eyJ2Ijox…</span><i>copy</i></div>
-            </div>
-            <div className="step">
-              <span className="step-n">02</span>
-              <h3>Your client pays HYPE</h3>
-              <p>They open the link, connect a wallet and sign once. The zap wraps their HYPE, swaps it along the best listed route into each token inside the basket, mints the exact shares and sends them <b>straight to your wallet</b>. Any unspent HYPE is refunded to you in the same transaction.</p>
-              <div className="mini mini-2"><span>HYPE</span><i>→</i><span>zapIn</span><i>→</i><span>your wallet</span></div>
-            </div>
-            <div className="step">
-              <span className="step-n">03</span>
-              <h3>You hold the basket</h3>
-              <p>You never have to buy the tokens yourself. Hold the shares, sell them in the composite's pool, or redeem them in kind on <a href="https://composites.montramarkets.xyz" target="_blank" rel="noreferrer">composites.montramarkets.xyz</a> for the tokens inside — any time, with no fee and nothing that can pause it.</p>
-              <div className="mini mini-3"><span>10.02 MEGACAP</span><i>=</i><span>0.40 wSPYx</span><span>0.30 wQQQx</span><span>0.30 wNVDAx</span></div>
-            </div>
-          </div>
-          <div className="callout">
-            <b>Why a composite and not just a token?</b> A composite is one ERC-20 that holds a fixed mix of tokens and is
-            minted and redeemed for them in kind. Getting paid in it means getting paid in a diversified basket you can
-            still sell or redeem like any token. Remove composites and there is nothing for the zap to mint; the product
-            stops existing. <a href="https://composites.montramarkets.xyz/docs" target="_blank" rel="noreferrer">Read the docs ↗</a>
-          </div>
-        </div>
-      </section>
-
       {/* ---------------- BASKETS ---------------- */}
-      <section className="band" id="baskets">
+      <section className="section" id="baskets">
         <div className="shell">
-          <div className="section-head">
-            <div>
-              <p className="eyebrow">The four baskets</p>
-              <h2>Made by Montra, <em>redeemable by you.</em></h2>
-            </div>
-            <p className="section-note">
-              These are Montra's own composites — the same four it lists first as recommended quote assets on its
-              launchpad. Weights drift with prices and nobody rebalances; a share always holds the same fixed amounts.
+          <div className="center-head">
+            <h2>Made by Montra, <em>redeemable by you.</em></h2>
+            <p>
+              Montra’s four flagship composites — the same four listed first as recommended quote assets.
+              Weights drift with prices and nobody rebalances; one share always redeems for the fixed underlying tokens.
             </p>
           </div>
-          <div className="baskets">
+
+          <div className="baskets-grid">
             {FLAGSHIPS.map((f) => {
               const c = (list || []).find((x) => x.address.toLowerCase() === f.address.toLowerCase());
               return (
@@ -280,108 +477,127 @@ export default function Home() {
                       <h3>{f.symbol}</h3>
                       <p className="basket-name">{f.name} · {f.blurb}</p>
                     </div>
-                    <span className="pill">Montra</span>
+                    <span className="pill-tag">Montra</span>
                   </header>
                   {c && c.legs && c.legs.length ? <CompositionBar legs={c.legs} /> : <FallbackWeights symbol={f.symbol} />}
                   <footer>
-                    <span>{c?.valueUsd ? `${usd(c.valueUsd)} per share` : "—"}</span>
-                    <span>{c ? `${c.holders} holder${c.holders === 1 ? "" : "s"}` : ""}</span>
+                    <span className="basket-price">{c?.valueUsd ? `${usd(c.valueUsd)} / share` : "—"}</span>
+                    <span className="basket-holders">{c ? `${c.holders} holder${c.holders === 1 ? "" : "s"}` : ""}</span>
                   </footer>
                 </article>
               );
             })}
           </div>
-          {list && list.filter((c) => !c.byMontra && c.valueUsd && c.trusted && !c.inKindOnly && c.heldUsd >= 100).length > 0 && (
-            <p className="fineprint center">
-              Any other composite is accepted too when it is priced, trusted, zap-reachable and holds at least $100 — {list.filter((c) => !c.byMontra && c.valueUsd && c.trusted && !c.inKindOnly && c.heldUsd >= 100).length} more in the
-              create form. Smaller baskets were left out: at $100 their quotes cost +1.3% to +2,000%. Anyone can make a composite; go by the address, not the name.
+
+          {otherCount > 0 && (
+            <p className="section-footnote">
+              Any other composite is accepted too when it is priced, trusted, zap-reachable and holds at least $100 —{" "}
+              {otherCount} more available inside the create form. Smaller baskets are excluded because $100 quotes cost +1.3% to +2,000%.
             </p>
           )}
         </div>
       </section>
 
-      {/* ---------------- PROOF ---------------- */}
-      <section className="band band-ink" id="proof">
+      {/* ---------------- PROOF (Obsidian Bento Card) ---------------- */}
+      <section className="section" id="proof">
         <div className="shell">
-          <div className="section-head">
-            <div>
-              <p className="eyebrow light">Proof, not promises</p>
-              <h2>Measured on live Elysium state, <em>24 Dec 2026.</em></h2>
+          <div className="proof-bento">
+            <div className="proof-head">
+              <div>
+                <span className="eyebrow-pill dark"><i className="status-dot" /> Proof, not promises</span>
+                <h2>Measured on live Elysium state, <em>24 Dec 2026.</em></h2>
+              </div>
+              <p>
+                Four flagship baskets × three invoice sizes: {agg.cases} simulations of the exact bounded{" "}
+                <code>zapIn</code> call via <code>eth_call</code>. No funds moved. Receipts and one-command
+                re-check live in the repo.
+              </p>
             </div>
-            <p className="section-note light">
-              Four flagship baskets × three invoice sizes: {agg.cases} simulations of the exact bounded <code>zapIn</code> call.
-              Simulated with <code>eth_call</code>; no funds moved. Receipts and re-check command are in the repo.
+
+            <div className="proof-stats">
+              <div className="proof-stat">
+                <span className="proof-num">{agg.boundedSuccess}<small>/{agg.cases}</small></span>
+                <span className="proof-lbl">bounded simulations succeeded</span>
+                <span className="proof-sub">Every leg under its maxSpend; re-simulated with bounds and deadline.</span>
+              </div>
+              <div className="proof-stat">
+                <span className="proof-num">{agg.medianCostBpsAt100}<small> bps</small></span>
+                <span className="proof-lbl">median cost on a $100 invoice</span>
+                <span className="proof-sub">Worst flagship: +{agg.worstCostBpsAt100} bps. Range $25–$500: {agg.costBpsRangeAll?.[0]} to +{agg.costBpsRangeAll?.[1]} bps.</span>
+              </div>
+              <div className="proof-stat">
+                <span className="proof-num">0<small> contracts</small></span>
+                <span className="proof-lbl">new contracts · zero custody</span>
+                <span className="proof-sub">One call to CompositeZapV3; shares mint straight to the payee’s wallet.</span>
+              </div>
+            </div>
+
+            <div className="proof-table-wrap">
+              <table className="proof-table">
+                <thead>
+                  <tr>
+                    <th>Invoice</th>
+                    {FLAGSHIPS.map((f) => <th key={f.symbol}>{f.symbol}</th>)}
+                  </tr>
+                </thead>
+                <tbody>
+                  {[25, 100, 500].map((amt) => (
+                    <tr key={amt}>
+                      <td>${amt}</td>
+                      {FLAGSHIPS.map((f) => {
+                        const c = SIZE_ROWS.find((x) => x.symbol === f.symbol && x.invoiceUsd === amt);
+                        return <td key={f.symbol}>{c && c.boundedOk ? costBps(c.costBps) : "failed"}</td>;
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <p className="proof-fine">
+              Forward pass 29 min later: <b>{fwdAgg.boundedSuccess}/{forward.cases.length}</b> bounded, $100 median{" "}
+              {fwdAgg.medianCostBpsAt100} bps, worst {fwdAgg.worstCostBpsAt100} bps ({fwdAgg.costBpsRangeAll[0]} to +{fwdAgg.costBpsRangeAll[1]} bps).
+              Coverage sweep: <b>{sweep.succeeded}/{sweep.attempted}</b> priced zap-reachable composites quoted a $100 invoice after the bound fix
+              (first pass {sweepPre.succeeded}/{sweepPre.attempted}; failures and root cause in DEVLOG).
+              Adversarial checks: <b>{adversarial.passed}/{adversarial.total}</b>. Gas on real historical zap buys:{" "}
+              {singleBuys.map((t) => t.gasUsed.toLocaleString("en-US")).join(" and ")} gas (~{usd(gasLow, 3)}–{usd(gasHigh, 3)} at HYPE {usd(gas.hypeUsd)}).
+              No transaction was broadcast by us. Full method in <code>PROTOCOL.md</code>; receipts in <code>evidence/</code>.{" "}
+              <a href={REPO_URL} target="_blank" rel="noreferrer">README &amp; verify steps ↗</a>
             </p>
           </div>
-          <div className="proof-grid">
-            <div className="proof-stat">
-              <span className="proof-big">{agg.boundedSuccess}<small>/{agg.cases}</small></span>
-              <span className="proof-lbl">bounded simulations succeeded</span>
-              <span className="proof-sub">Every leg under its `maxSpend`; exact call re-simulated with bounds and deadline.</span>
-            </div>
-            <div className="proof-stat">
-              <span className="proof-big">{agg.medianCostBpsAt100}<small> bps</small></span>
-              <span className="proof-lbl">median all-in cost on a $100 invoice</span>
-              <span className="proof-sub">Worst of the four: +{agg.worstCostBpsAt100} bps. Range across $25–$500: {agg.costBpsRangeAll?.[0]} to +{agg.costBpsRangeAll?.[1]} bps.</span>
-            </div>
-            <div className="proof-stat">
-              <span className="proof-big">0<small> new contracts</small></span>
-              <span className="proof-lbl">and custody: none</span>
-              <span className="proof-sub">One call to the official CompositeZapV3; shares are minted to the payee's address directly.</span>
-            </div>
-          </div>
-          <div className="proof-table-wrap">
-            <table className="proof-table">
-              <thead><tr><th>Invoice</th>{FLAGSHIPS.map((f) => <th key={f.symbol}>{f.symbol}</th>)}</tr></thead>
-              <tbody>
-                {[25, 100, 500].map((amt) => (
-                  <tr key={amt}>
-                    <td>${amt}</td>
-                    {FLAGSHIPS.map((f) => {
-                      const c = SIZE_ROWS.find((x) => x.symbol === f.symbol && x.invoiceUsd === amt);
-                      return <td key={f.symbol}>{c && c.boundedOk ? costBps(c.costBps) : "failed"}</td>;
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="fineprint light">
-            Forward pass 29 min later: <b>{fwdAgg.boundedSuccess}/{forward.cases.length}</b> bounded, $100 median {fwdAgg.medianCostBpsAt100} bps, worst {fwdAgg.worstCostBpsAt100} bps ({fwdAgg.costBpsRangeAll[0]} to +{fwdAgg.costBpsRangeAll[1]} bps).
-            Coverage sweep: <b>{sweep.succeeded}/{sweep.attempted}</b> priced zap-reachable composites quoted a $100 invoice after
-            the bound fix (first pass {sweepPre.succeeded}/{sweepPre.attempted}; failures and root cause in DEVLOG).
-            Adversarial checks: <b>{adversarial.passed}/{adversarial.total}</b>. Gas on real historical zap buys: {singleBuys.map((t) => t.gasUsed.toLocaleString("en-US")).join(" and ")} gas,
-            about {usd(gasLow, 3)}–{usd(gasHigh, 3)} at HYPE {usd(gas.hypeUsd)}. No transaction was broadcast by us.
-            Cost = (HYPE spent × HYPE/USD − redeem value of shares) ÷ redeem value, before gas. Redeem value is the previewed
-            mint amounts at Montra API leg prices. ELON at $25 printed −3 bps, i.e. the zap was briefly cheaper than redeem
-            value. Full method and thresholds written before the run in <code>PROTOCOL.md</code>; receipts in <code>evidence/</code>.
-            {" "}<a href={REPO_URL} target="_blank" rel="noreferrer">README and verify steps ↗</a>
-          </p>
         </div>
       </section>
 
       {/* ---------------- LIMITS + CTA ---------------- */}
-      <section className="band" id="limits">
-        <div className="shell two-col">
-          <div>
-            <p className="eyebrow">What it can't do yet</p>
+      <section className="section" id="limits">
+        <div className="shell bento-pair">
+          <div className="limits-card">
+            <span className="eyebrow-pill">What it can’t do yet</span>
             <h2>Honest limits, <em>written down.</em></h2>
-            <p className="section-note left">The evidence proves the call the wallet signs works today against mainnet state. It does not prove a real wallet payment end to end — that path is built and labelled <code>planned</code> until a funded wallet tests it.</p>
-            <ul className="limits">
-              <li><b>No real money moved yet.</b> All quotes are mainnet simulations. The wallet checkout and the pay-with-shares path are built but not end-to-end tested with funds.</li>
-              <li><b>The payer needs HYPE on Elysium.</b> There is no card or fiat checkout. Getting HYPE onto Elysium takes a bridge deposit first.</li>
-              <li><b>Quotes move.</b> Every payment re-quotes and sends a per-asset cap (+1%, +0.5% on wrapped HYPE) with a 10-minute deadline; unused HYPE is refunded to the payee.</li>
-              <li><b>Small pools.</b> A $500 invoice already moved quotes to +61…+77 bps on the deeper-impact baskets. Bigger invoices will cost more and move prices.</li>
-              <li><b>Composites carry every risk of their tokens.</b> Stock tokens follow issuer terms and US market hours; minting can close if a token inside breaks (redeem still works, skipping it forfeits that slice).</li>
-              <li><b>Not affiliated with Montra</b> and not audited as separate software. No BasketPay fee is charged; only pool fees and gas.</li>
+            <p className="limits-intro">
+              The evidence proves the call the wallet signs works today against mainnet state. The wallet checkout
+              path is built and labelled <code>planned</code> until tested end-to-end with real funds.
+            </p>
+            <ul className="limits-list">
+              <li><b>No real money moved yet.</b> All quotes are mainnet simulations. Wallet checkout and share transfers are built but untested with funded wallets.</li>
+              <li><b>Payer needs HYPE on Elysium.</b> No card or fiat checkout; getting HYPE onto Elysium takes a bridge deposit first.</li>
+              <li><b>Quotes move.</b> Every payment re-quotes and sends a per-asset cap (+1%, +0.5% on wrapped HYPE) with a 10-minute deadline; unused HYPE refunds to the payee.</li>
+              <li><b>Small pools.</b> A $500 invoice moved quotes to +61…+77 bps on deeper-impact baskets. Larger invoices will have higher price impact.</li>
+              <li><b>Underlying token risk.</b> Stock tokens follow issuer terms and US market hours; minting can pause if a leg pauses (redeeming still works).</li>
+              <li><b>Independent entry.</b> Not affiliated with Montra and not audited separately. BasketPay takes zero fee.</li>
             </ul>
           </div>
-          <div className="cta-card">
-            <p className="eyebrow">Send your first basket invoice</p>
+
+          <div className="cta-bento">
+            <span className="eyebrow-pill">Ready in 20 seconds</span>
             <h3>Invoice $100.<br />Get paid in <em>MEGACAP.</em></h3>
-            <p>Create a link in about twenty seconds. No sign-up, no wallet connection needed to make the link — only to get paid.</p>
-            <a className="btn btn-gold btn-lg" href="#/new">Create a payment link</a>
-            <a className="btn btn-ghost btn-lg" href="#/pay/demo" onClick={(e) => { e.preventDefault(); go("#/new"); }}>or preview the live quote</a>
+            <p>
+              No sign-up, no database, and no wallet connection required just to generate your link.
+            </p>
+            <div className="cta-stack">
+              <Link className="btn btn-dark btn-pill btn-lg btn-block" to="/new">Create a Payment Link</Link>
+              <Link className="btn btn-soft btn-pill btn-lg btn-block" to={SAMPLE_INVOICE}>Inspect Sample Invoice →</Link>
+            </div>
           </div>
         </div>
       </section>

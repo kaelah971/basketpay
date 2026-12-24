@@ -24,7 +24,7 @@ Everything here is **draft text the user can post or skip**. The Composites trac
 **4/4**
 > Honest limits: real wallet checkout is built but not yet tested with funds; the payer needs HYPE on Elysium; quotes move, so every payment re-quotes with +1% bounds and a 10-min deadline.
 > Try a live quote / sample invoice (no wallet needed):
-> https://basketpay-kaelah-s-projects.vercel.app/
+> https://basketpay.vercel.app/
 > Code + receipts:
 > https://github.com/kaelah971/basketpay
 > Built for @MontraXYZ Holidays · Composites. Thanks to the Montra team.
@@ -39,14 +39,14 @@ Everything here is **draft text the user can post or skip**. The Composites trac
 >
 > Honest: wallet checkout built but not yet tested with funds; payer needs HYPE on Elysium.
 >
-> Try it (no wallet needed): https://basketpay-kaelah-s-projects.vercel.app/
+> Try it (no wallet needed): https://basketpay.vercel.app/
 > Code: https://github.com/kaelah971/basketpay
 > Built for @MontraXYZ Holidays · Composites 🧺
 
 ## Build-in-public updates (if the user wants a thread, all optional)
 
 - **Day 1 (24 Dec, 19:00 UTC):** Frozen the test set, ran 12 live-state quotes: 12/12 bounded, median +28.5 bps at $100. First sweep failed on 8/47 composites with reward legs — `Slipped` on the wrapped leg; found `previewMint` leaves out rewards a mint harvests first, fixed the bound to use the zap's own quote, sweep now 47/47. Kept the failed receipts.
-- **Submission (fill when sent):** Submitted BasketPay to the Montra Holidays Composites track: <link to form confirmation if any>. Live: https://basketpay-kaelah-s-projects.vercel.app/
+- **Submission (fill when sent):** Submitted BasketPay to the Montra Holidays Composites track: <link to form confirmation if any>. Live: https://basketpay.vercel.app/
 - **Result (fill when announced 25 Dec):** <placement / prize / feedback>
 
 ## Demo video script (75–90 seconds; optional, not required by the rules)
@@ -58,7 +58,7 @@ Everything here is **draft text the user can post or skip**. The Composites trac
 | 20–40 s | Live product | Open the landing page → live quote flips from $100 to 1.466 HYPE → 10.021038 MEGACAP. Open `#/new`, type amount + payee, copy link. Open the sample invoice: live quote at block 30,743,809, legs table, "This is a sample invoice". |
 | 40–58 s | Headline proof | Show the proof table / `evidence/receipts/quotes-summary.json`: 12/12 bounded simulations; $100 median +28.5 bps, worst +55 bps; range −3 to +77 bps. Run `npm run verify` → `VERIFY OK — receipts reconcile, thresholds hold`. Mention 47/47 sweep and 10/10 adversarial checks. |
 | 58–72 s | Why only Montra | Show `lib/montra.js` / the `zapIn` call: "One call to CompositeZapV3.zapIn with `to = payee`; the composite's `previewMint` and `assets()` drive the quote; `isComposite` on the factory refuses lookalikes. Remove composites or the zap's recipient and nothing settles." |
-| 72–88 s | One honest limit + links | "No real wallet payment yet — these are mainnet-state simulations; the wallet checkout is built and untested with funds, and the payer needs HYPE on Elysium. Try a quote or make a link at basketpay-kaelah-s-projects.vercel.app — receipts at github.com/kaelah971/basketpay." |
+| 72–88 s | One honest limit + links | "No real wallet payment yet — these are mainnet-state simulations; the wallet checkout is built and untested with funds, and the payer needs HYPE on Elysium. Try a quote or make a link at basketpay.vercel.app — receipts at github.com/kaelah971/basketpay." |
 
 ## Required compliance items
 
@@ -66,4 +66,4 @@ Everything here is **draft text the user can post or skip**. The Composites trac
 - [ ] Required quote post / official link: none published for this track
 - [ ] Hashtags: none required
 - [ ] Video attached / linked: optional (not required)
-- [x] Links use the final live URL and repo: https://basketpay-kaelah-s-projects.vercel.app/ · https://github.com/kaelah971/basketpay
+- [x] Links use the final live URL and repo: https://basketpay.vercel.app/ · https://github.com/kaelah971/basketpay
