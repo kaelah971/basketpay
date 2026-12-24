@@ -1,0 +1,19 @@
+{
+  "writtenAt": "2026-12-24T18:55:00Z",
+  "note": "Frozen test set for BasketPay protocol v1. Written before the graded quote run.",
+  "flagships": [
+    { "symbol": "MEGACAP", "address": "0xc76051ec06d24f434d8cca2929c90af32fee3a66" },
+    { "symbol": "COMPUTE", "address": "0x78dcc3cd151357faf207bdc126bef46ef5d01df1" },
+    { "symbol": "BEDROCK", "address": "0x78688be7f30a2c57614ea3ac62ad48bcc8c69806" },
+    { "symbol": "ELON", "address": "0x6b248cc3b33f9ca98bfe64fa2f46e18379c0caa4" }
+  ],
+  "invoiceUsd": [25, 100, 500],
+  "recipient": "0x000000000000000000000000000000000000dEaD",
+  "slippage": { "wrappedLegBps": 50, "otherLegBps": 100 },
+  "thresholds": {
+    "C1_boundedSuccessRequired": "12/12",
+    "C2_medianAt100_maxBps": 50,
+    "C2_worstAt100_maxBps": 150,
+    "C3_sweep_success_minPct": 80
+  }
+}

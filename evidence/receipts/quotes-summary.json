@@ -1,0 +1,332 @@
+{
+  "runId": "2026-12-24T18-18-33-275Z",
+  "runAt": "2026-12-24T18:18:33.275Z",
+  "protocol": "PROTOCOL.md v1",
+  "frozenSet": "evidence/frozen-cases.json",
+  "source": {
+    "rpc": "https://rpc.elysium.kinetiq.xyz",
+    "api": "https://api.montramarkets.xyz"
+  },
+  "cases": [
+    {
+      "caseId": "MEGACAP-25",
+      "symbol": "MEGACAP",
+      "invoiceUsd": 25,
+      "sharesHuman": 2.505259,
+      "sharesWei": "2505259000000000000",
+      "shareValueUsd": 9.979,
+      "hypeUsd": 68.5905,
+      "spentHype": 0.366265,
+      "maxHype": 0.369927,
+      "navUsd": 25,
+      "spendUsd": 25.1223,
+      "costBps": 49,
+      "boundedOk": true,
+      "latencyMs": 2757,
+      "gasEstimate": null,
+      "receipt": "evidence/receipts/quotes/MEGACAP-25.json",
+      "receiptSha256": "c38a8e50876d69c11d70e646cdfb5c6685ad8ecf6f4cad8d3612281c6255e0ae"
+    },
+    {
+      "caseId": "MEGACAP-100",
+      "symbol": "MEGACAP",
+      "invoiceUsd": 100,
+      "sharesHuman": 10.021038,
+      "sharesWei": "10021038000000000000",
+      "shareValueUsd": 9.979,
+      "hypeUsd": 68.5905,
+      "spentHype": 1.466019,
+      "maxHype": 1.480679,
+      "navUsd": 100,
+      "spendUsd": 100.555,
+      "costBps": 55,
+      "boundedOk": true,
+      "latencyMs": 2566,
+      "gasEstimate": null,
+      "receipt": "evidence/receipts/quotes/MEGACAP-100.json",
+      "receiptSha256": "d60c33fddfdb5900590e712c529f6eb576672b5299a5bc145331f83ceff798c8"
+    },
+    {
+      "caseId": "MEGACAP-500",
+      "symbol": "MEGACAP",
+      "invoiceUsd": 500,
+      "sharesHuman": 50.105192,
+      "sharesWei": "50105192000000000000",
+      "shareValueUsd": 9.979,
+      "hypeUsd": 68.5905,
+      "spentHype": 7.345826,
+      "maxHype": 7.419285,
+      "navUsd": 500,
+      "spendUsd": 503.8539,
+      "costBps": 77,
+      "boundedOk": true,
+      "latencyMs": 2391,
+      "gasEstimate": null,
+      "receipt": "evidence/receipts/quotes/MEGACAP-500.json",
+      "receiptSha256": "4ff834912be887b06b0d5888ec180b84433e2776202fc45e6e6dcc1a7621c8f0"
+    },
+    {
+      "caseId": "COMPUTE-25",
+      "symbol": "COMPUTE",
+      "invoiceUsd": 25,
+      "sharesHuman": 0.481949,
+      "sharesWei": "481949000000000000",
+      "shareValueUsd": 51.8726,
+      "hypeUsd": 68.5905,
+      "spentHype": 0.365471,
+      "maxHype": 0.369126,
+      "navUsd": 25,
+      "spendUsd": 25.0678,
+      "costBps": 27,
+      "boundedOk": true,
+      "latencyMs": 2500,
+      "gasEstimate": null,
+      "receipt": "evidence/receipts/quotes/COMPUTE-25.json",
+      "receiptSha256": "5072dc6d41c1c20f516775f972d27617893cfddcb3d659e72cb98dd9c33a25f5"
+    },
+    {
+      "caseId": "COMPUTE-100",
+      "symbol": "COMPUTE",
+      "invoiceUsd": 100,
+      "sharesHuman": 1.927799,
+      "sharesWei": "1927799000000000000",
+      "shareValueUsd": 51.8726,
+      "hypeUsd": 68.5905,
+      "spentHype": 1.462617,
+      "maxHype": 1.477243,
+      "navUsd": 100,
+      "spendUsd": 100.3216,
+      "costBps": 32,
+      "boundedOk": true,
+      "latencyMs": 2440,
+      "gasEstimate": null,
+      "receipt": "evidence/receipts/quotes/COMPUTE-100.json",
+      "receiptSha256": "0579147982848e1f5d8ca0c38f6965f935ee68d86788b5a0aa20639ce3b5687e"
+    },
+    {
+      "caseId": "COMPUTE-500",
+      "symbol": "COMPUTE",
+      "invoiceUsd": 500,
+      "sharesHuman": 9.638997,
+      "sharesWei": "9638997000000000000",
+      "shareValueUsd": 51.8726,
+      "hypeUsd": 68.5905,
+      "spentHype": 7.333759,
+      "maxHype": 7.407096,
+      "navUsd": 500,
+      "spendUsd": 503.0262,
+      "costBps": 61,
+      "boundedOk": true,
+      "latencyMs": 2372,
+      "gasEstimate": null,
+      "receipt": "evidence/receipts/quotes/COMPUTE-500.json",
+      "receiptSha256": "0e9b4c3444b89be4b81d6ec9c067f4a514c0625a04d0794611babb84983e8749"
+    },
+    {
+      "caseId": "BEDROCK-25",
+      "symbol": "BEDROCK",
+      "invoiceUsd": 25,
+      "sharesHuman": 2.424011,
+      "sharesWei": "2424011000000000000",
+      "shareValueUsd": 10.3135,
+      "hypeUsd": 68.5905,
+      "spentHype": 0.3654,
+      "maxHype": 0.368085,
+      "navUsd": 25,
+      "spendUsd": 25.063,
+      "costBps": 25,
+      "boundedOk": true,
+      "latencyMs": 2299,
+      "gasEstimate": null,
+      "receipt": "evidence/receipts/quotes/BEDROCK-25.json",
+      "receiptSha256": "87fa8c846605b45d191435a9e1e71a0b71b28750cf12d162e3b1165de2b105ba"
+    },
+    {
+      "caseId": "BEDROCK-100",
+      "symbol": "BEDROCK",
+      "invoiceUsd": 100,
+      "sharesHuman": 9.696046,
+      "sharesWei": "9696046000000000000",
+      "shareValueUsd": 10.3135,
+      "hypeUsd": 68.5905,
+      "spentHype": 1.46164,
+      "maxHype": 1.472378,
+      "navUsd": 100,
+      "spendUsd": 100.2546,
+      "costBps": 25,
+      "boundedOk": true,
+      "latencyMs": 2461,
+      "gasEstimate": null,
+      "receipt": "evidence/receipts/quotes/BEDROCK-100.json",
+      "receiptSha256": "265f8395c49877ce025829ce8b4503b4aff5cfad12eb40e6007b6a95ba1ebcfb"
+    },
+    {
+      "caseId": "BEDROCK-500",
+      "symbol": "BEDROCK",
+      "invoiceUsd": 500,
+      "sharesHuman": 48.480231,
+      "sharesWei": "48480231000000000000",
+      "shareValueUsd": 10.3135,
+      "hypeUsd": 68.5905,
+      "spentHype": 7.309284,
+      "maxHype": 7.362985,
+      "navUsd": 500,
+      "spendUsd": 501.3475,
+      "costBps": 27,
+      "boundedOk": true,
+      "latencyMs": 2446,
+      "gasEstimate": null,
+      "receipt": "evidence/receipts/quotes/BEDROCK-500.json",
+      "receiptSha256": "b8792c30de655a337e326c21fd01e3f3decf9c21224da088076758ef3383b0a1"
+    },
+    {
+      "caseId": "ELON-25",
+      "symbol": "ELON",
+      "invoiceUsd": 25,
+      "sharesHuman": 2.387379,
+      "sharesWei": "2387379000000000000",
+      "shareValueUsd": 10.4717,
+      "hypeUsd": 68.5905,
+      "spentHype": 0.364374,
+      "maxHype": 0.368018,
+      "navUsd": 25,
+      "spendUsd": 24.9926,
+      "costBps": -3,
+      "boundedOk": true,
+      "latencyMs": 2496,
+      "gasEstimate": null,
+      "receipt": "evidence/receipts/quotes/ELON-25.json",
+      "receiptSha256": "eb6f45786ed7002780891dbda7e6997aaee954696107241cedd2f107784f3f72"
+    },
+    {
+      "caseId": "ELON-100",
+      "symbol": "ELON",
+      "invoiceUsd": 100,
+      "sharesHuman": 9.549519,
+      "sharesWei": "9549519000000000000",
+      "shareValueUsd": 10.4717,
+      "hypeUsd": 68.5905,
+      "spentHype": 1.459143,
+      "maxHype": 1.473735,
+      "navUsd": 100,
+      "spendUsd": 100.0834,
+      "costBps": 8,
+      "boundedOk": true,
+      "latencyMs": 2412,
+      "gasEstimate": null,
+      "receipt": "evidence/receipts/quotes/ELON-100.json",
+      "receiptSha256": "37c51372136b5e1da2816231d0ee016f936f535c5df5d0d979dc79a08c5dba0b"
+    },
+    {
+      "caseId": "ELON-500",
+      "symbol": "ELON",
+      "invoiceUsd": 500,
+      "sharesHuman": 47.747599,
+      "sharesWei": "47747599000000000000",
+      "shareValueUsd": 10.4717,
+      "hypeUsd": 68.5905,
+      "spentHype": 7.341742,
+      "maxHype": 7.415159,
+      "navUsd": 500.0002,
+      "spendUsd": 503.5737,
+      "costBps": 71,
+      "boundedOk": true,
+      "latencyMs": 2276,
+      "gasEstimate": null,
+      "receipt": "evidence/receipts/quotes/ELON-500.json",
+      "receiptSha256": "e025a9b827ec4c5e1f2f64546cf305536612198645f00f3a581200bfab8118b3"
+    }
+  ],
+  "aggregates": {
+    "cases": 12,
+    "boundedSuccess": 12,
+    "boundedSuccessRequired": "12/12",
+    "C1_pass": true,
+    "costAt100ByFlagship": {
+      "MEGACAP": 55,
+      "COMPUTE": 32,
+      "BEDROCK": 25,
+      "ELON": 8
+    },
+    "medianCostBpsAt100": 28.5,
+    "worstCostBpsAt100": 55,
+    "C2_pass": true,
+    "costBpsRangeAll": [
+      -3,
+      77
+    ],
+    "medianCostBpsAll": 29.5,
+    "costBySize": {
+      "25": [
+        {
+          "symbol": "MEGACAP",
+          "costBps": 49,
+          "boundedOk": true
+        },
+        {
+          "symbol": "COMPUTE",
+          "costBps": 27,
+          "boundedOk": true
+        },
+        {
+          "symbol": "BEDROCK",
+          "costBps": 25,
+          "boundedOk": true
+        },
+        {
+          "symbol": "ELON",
+          "costBps": -3,
+          "boundedOk": true
+        }
+      ],
+      "100": [
+        {
+          "symbol": "MEGACAP",
+          "costBps": 55,
+          "boundedOk": true
+        },
+        {
+          "symbol": "COMPUTE",
+          "costBps": 32,
+          "boundedOk": true
+        },
+        {
+          "symbol": "BEDROCK",
+          "costBps": 25,
+          "boundedOk": true
+        },
+        {
+          "symbol": "ELON",
+          "costBps": 8,
+          "boundedOk": true
+        }
+      ],
+      "500": [
+        {
+          "symbol": "MEGACAP",
+          "costBps": 77,
+          "boundedOk": true
+        },
+        {
+          "symbol": "COMPUTE",
+          "costBps": 61,
+          "boundedOk": true
+        },
+        {
+          "symbol": "BEDROCK",
+          "costBps": 27,
+          "boundedOk": true
+        },
+        {
+          "symbol": "ELON",
+          "costBps": 71,
+          "boundedOk": true
+        }
+      ]
+    },
+    "latencyMs": {
+      "median": 2443,
+      "max": 2757
+    }
+  }
+}

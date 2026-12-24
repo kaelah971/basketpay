@@ -1,0 +1,12 @@
+{
+  "claims": [
+    {
+      "id": "C1",
+      "claim": "<Headline claim: one sentence with comparator and sample>",
+      "value": "<NUMBER / DELTA>",
+      "kind": "measured",
+      "receipt": "evidence/receipts/<FILE>",
+      "command": "<COMMAND THAT REPRODUCES IT>"
+    }
+  ]
+}
