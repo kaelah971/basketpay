@@ -8,6 +8,8 @@ import crypto from "node:crypto";
 const ROOT = path.resolve(import.meta.dirname, "..");
 const LIVE = process.argv.includes("--live");
 const sha = (s) => crypto.createHash("sha256").update(s).digest("hex");
+// Receipt hashes were taken over LF bytes; normalise CRLF so a Windows git checkout still verifies.
+const shaBuf = (buf) => sha(buf.toString("utf8").replace(/\r\n/g, "\n"));
 const fail = [];
 const ok = (cond, msg) => { if (!cond) fail.push(msg); };
 
@@ -24,7 +26,7 @@ for (const c of summary.cases) {
   ok(fs.existsSync(file), `missing receipt ${c.receipt}`);
   if (!fs.existsSync(file)) continue;
   const raw = fs.readFileSync(file);
-  ok(sha(raw) === c.receiptSha256, `sha256 mismatch for ${c.receipt}`);
+  ok(shaBuf(raw) === c.receiptSha256, `sha256 mismatch for ${c.receipt}`);
   const r = JSON.parse(raw.toString("utf8"));
   const q = r.quote;
   // recompute arithmetic from first principles
@@ -92,7 +94,7 @@ if (fs.existsSync(fwdFile)) {
   for (const c of f.cases) {
     if (!c.boundedOk) { ok( false, `forward case failed: ${c.caseId}`); continue; }
     const raw = fs.readFileSync(path.join(ROOT, c.receipt));
-    ok(sha(raw) === c.receiptSha256, `forward sha mismatch ${c.caseId}`);
+    ok(shaBuf(raw) === c.receiptSha256, `forward sha mismatch ${c.caseId}`);
     const q = JSON.parse(raw.toString("utf8")).quote;
     const nav = q.legs.reduce((s, l) => s + Number(l.amountHuman) * Number(l.priceUsd), 0);
     const bps = Math.round(((q.spentHype * q.hypeUsd - nav) / nav) * 10000);
