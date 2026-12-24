@@ -101,8 +101,7 @@ export default function Home() {
       <section className="hero">
         <div className="shell hero-center">
           <div className="status-pill">
-            <span className="status-dot" />
-            Live on Elysium · Montra Composites
+            Montra Composites · Elysium
           </div>
 
           <h1 className="hero-title">
@@ -111,13 +110,13 @@ export default function Home() {
           </h1>
 
           <p className="hero-sub">
-            Invoice in dollars. Let clients pay HYPE. Shares of MEGACAP, COMPUTE, BEDROCK or ELON
-            land straight in your wallet — one signature, no new contracts, no custody.
+            Send a payment link for any dollar amount. Your client pays in HYPE, and your wallet
+            receives a basket of stocks or tokens automatically in one step.
           </p>
 
           <div className="hero-actions">
             <Link className="btn btn-dark btn-pill btn-lg" to="/new">Create a Payment Link</Link>
-            <Link className="btn btn-soft btn-pill btn-lg" to={SAMPLE_INVOICE}>Open Sample Invoice</Link>
+            <Link className="btn btn-soft btn-pill btn-lg" to={SAMPLE_INVOICE}>Try Sample Invoice</Link>
           </div>
 
           <div className="trust-row">
@@ -128,7 +127,7 @@ export default function Home() {
               <span className="av av-4">H</span>
             </div>
             <p>
-              <strong>{agg.boundedSuccess}/{agg.cases} mainnet simulations</strong> · {agg.medianCostBpsAt100} bps median · 0 new contracts
+              <strong>MEGACAP, COMPUTE, BEDROCK &amp; ELON</strong> · Zero extra fees · Non-custodial
             </p>
           </div>
 
@@ -148,7 +147,15 @@ export default function Home() {
               <div className="ios-sheet-handle" />
               <div className="ios-sheet-top">
                 <div className="ios-sheet-brand">
-                  <span className="ios-app-icon">BP</span>
+                  <span className="ios-app-icon">
+                    <svg viewBox="0 0 64 64" width="22" height="22" aria-hidden="true">
+                      <path d="M16 27h32l-4.5 19a4.5 4.5 0 0 1-4.4 3.5H24.9a4.5 4.5 0 0 1-4.4-3.5L16 27Z" fill="#ffffff" />
+                      <path d="M23 27c0-8.2 4-13 9-13s9 4.8 9 13" fill="none" stroke="#ffffff" strokeWidth="3.8" strokeLinecap="round" />
+                      <circle cx="26" cy="37" r="2.6" fill="#111113" />
+                      <circle cx="32" cy="37" r="2.6" fill="#007aff" />
+                      <circle cx="38" cy="37" r="2.6" fill="#34c759" />
+                    </svg>
+                  </span>
                   <div>
                     <strong>BasketPay</strong>
                     <span>Elysium · Chain 99901</span>
@@ -160,7 +167,7 @@ export default function Home() {
               <div className="ios-sheet-amount">
                 <span>Invoice settled as</span>
                 <strong>10.02 <em>MEGACAP</em></strong>
-                <small>$100.00 · Design work — Dec 2026</small>
+                <small>$100.00 · Design work, Dec 2026</small>
               </div>
 
               <div className="ios-sheet-rows">
@@ -213,7 +220,7 @@ export default function Home() {
           <div className="center-head">
             <h2>How it <em>Works</em></h2>
             <p>
-              We’ve stripped basket payments down to what matters most — a thin, non-custodial interface
+              We’ve stripped basket payments down to what matters most: a thin, non-custodial interface
               over Montra’s official <code>CompositeZapV3</code>.
             </p>
           </div>
@@ -226,7 +233,7 @@ export default function Home() {
                 <h3>Create a Payment Link</h3>
                 <p>
                   Pick a basket, set your dollar invoice, and paste your wallet address. The invoice fixes
-                  exact basket shares right inside the URL — no account and no server holding your money.
+                  exact basket shares right inside the URL, with no account and no server holding your money.
                 </p>
                 <div className="process-meta">Stateless link · ~20 seconds · Free</div>
               </div>
@@ -250,7 +257,7 @@ export default function Home() {
                   </div>
                   <div className="chat-row">
                     <span className="chat-av a1">C</span>
-                    <div className="bubble bubble-in">Done — paid in one tap!</div>
+                    <div className="bubble bubble-in">Done, paid in one tap!</div>
                   </div>
                 </div>
               </div>
@@ -272,7 +279,7 @@ export default function Home() {
                 <div className="mock-sheet">
                   <div className="ms-head">
                     <span className="ms-title">Pay Invoice</span>
-                    <span className="ms-live"><i className="status-dot" /> Elysium</span>
+                    <span className="ms-live">Elysium</span>
                   </div>
                   <div className="ms-hero">
                     <span>Payer sends</span>
@@ -295,7 +302,7 @@ export default function Home() {
                 <h3>Shares Land in Your Wallet</h3>
                 <p>
                   No escrow, no claiming, and no manual swaps. You hold a standard ERC-20 composite share
-                  from the first block — keep it, sell it, or redeem in kind on{" "}
+                  from the first block. Keep it, sell it, or redeem in kind on{" "}
                   <a href="https://composites.montramarkets.xyz" target="_blank" rel="noreferrer">
                     composites.montramarkets.xyz
                   </a>{" "}
@@ -339,7 +346,7 @@ export default function Home() {
       <section className="section" id="quote">
         <div className="shell">
           <div className="center-head">
-            <span className="eyebrow-pill"><i className="status-dot" /> Live, from the chain</span>
+            <span className="eyebrow-pill">On-chain quote</span>
             <h2>A $100 invoice, quoted <em>right now.</em></h2>
             <p>
               Every number below comes from a real <code>eth_call</code> simulation of Montra’s official zap
@@ -395,7 +402,7 @@ export default function Home() {
               </div>
 
               <p className="ctrl-note">
-                <strong>{flagship.name}</strong> — {flagship.blurb}
+                <strong>{flagship.name}:</strong> {flagship.blurb}
               </p>
             </div>
 
@@ -422,16 +429,15 @@ export default function Home() {
                     <div>
                       <span>All-in cost vs redeem</span>
                       <b className={(quote?.executionCostBps ?? 0) > 50 ? "warn" : "good"}>
-                        {quote ? costBps(quote.executionCostBps) : "—"}
+                        {quote ? costBps(quote.executionCostBps) : "-"}
                       </b>
                     </div>
                     <div><span>Network</span><b>Elysium · 99901</b></div>
-                    <div><span>Quoted at block</span><b>{quote?.asOfBlock ? Number(quote.asOfBlock).toLocaleString("en-US") : "—"}</b></div>
+                    <div><span>Quoted at block</span><b>{quote?.asOfBlock ? Number(quote.asOfBlock).toLocaleString("en-US") : "-"}</b></div>
                     <div><span>Trusted value</span><b>{quote?.trusted ? "Yes" : "No"}</b></div>
                   </div>
 
                   <div className="q-foot">
-                    <span className="status-dot" />
                     {loading ? "Re-quoting…" : "Live eth_call simulation · pool fees included · gas excluded"}
                   </div>
                 </>
@@ -462,7 +468,7 @@ export default function Home() {
           <div className="center-head">
             <h2>Made by Montra, <em>redeemable by you.</em></h2>
             <p>
-              Montra’s four flagship composites — the same four listed first as recommended quote assets.
+              Montra’s four flagship composites, listed first as recommended quote assets.
               Weights drift with prices and nobody rebalances; one share always redeems for the fixed underlying tokens.
             </p>
           </div>
@@ -481,7 +487,7 @@ export default function Home() {
                   </header>
                   {c && c.legs && c.legs.length ? <CompositionBar legs={c.legs} /> : <FallbackWeights symbol={f.symbol} />}
                   <footer>
-                    <span className="basket-price">{c?.valueUsd ? `${usd(c.valueUsd)} / share` : "—"}</span>
+                    <span className="basket-price">{c?.valueUsd ? `${usd(c.valueUsd)} / share` : "-"}</span>
                     <span className="basket-holders">{c ? `${c.holders} holder${c.holders === 1 ? "" : "s"}` : ""}</span>
                   </footer>
                 </article>
@@ -491,7 +497,7 @@ export default function Home() {
 
           {otherCount > 0 && (
             <p className="section-footnote">
-              Any other composite is accepted too when it is priced, trusted, zap-reachable and holds at least $100 —{" "}
+              Any other composite is accepted too when it is priced, trusted, zap-reachable and holds at least $100, with{" "}
               {otherCount} more available inside the create form. Smaller baskets are excluded because $100 quotes cost +1.3% to +2,000%.
             </p>
           )}
@@ -504,7 +510,7 @@ export default function Home() {
           <div className="proof-bento">
             <div className="proof-head">
               <div>
-                <span className="eyebrow-pill dark"><i className="status-dot" /> Proof, not promises</span>
+                <span className="eyebrow-pill dark">Proof, not promises</span>
                 <h2>Measured on live Elysium state, <em>24 Dec 2026.</em></h2>
               </div>
               <p>

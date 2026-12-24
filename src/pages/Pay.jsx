@@ -146,7 +146,7 @@ export default function Pay({ payload }) {
             <span className="ios-chev" aria-hidden="true">‹</span> BasketPay
           </Link>
           <span className="ios-net-pill">
-            <i className="status-dot" /> {demo ? "Sample Invoice · Live Quote" : "Elysium · 99901"}
+            {demo ? "Sample Invoice · Live Quote" : "Elysium · 99901"}
           </span>
         </div>
 
@@ -224,7 +224,7 @@ export default function Pay({ payload }) {
             <div className="ios-sheet-card pay-card">
               <div className="ios-pay-head">
                 <h2>{gift ? "Send this gift" : "Pay this invoice"}</h2>
-                <span className="ios-live-mini"><i className="status-dot" /> live on Elysium</span>
+                <span className="ios-live-mini">Elysium</span>
               </div>
 
               {qErr && !quote && (
@@ -260,7 +260,7 @@ export default function Pay({ payload }) {
                       </div>
                       <div>
                         <span>Quote block</span>
-                        <b>{quote.asOfBlock ? Number(quote.asOfBlock).toLocaleString("en-US") : "—"}</b>
+                        <b>{quote.asOfBlock ? Number(quote.asOfBlock).toLocaleString("en-US") : "-"}</b>
                       </div>
                     </div>
                   </div>
@@ -293,7 +293,7 @@ export default function Pay({ payload }) {
                               <td><b>{l.symbol}</b></td>
                               <td>{Number(l.amountHuman).toLocaleString("en-US", { maximumFractionDigits: 8 })}</td>
                               <td>{hype(l.spentHype, 5)}</td>
-                              <td>{l.valueUsd == null ? "—" : usd(l.valueUsd)}</td>
+                              <td>{l.valueUsd == null ? "-" : usd(l.valueUsd)}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -345,7 +345,7 @@ export default function Pay({ payload }) {
                   ) : payState === "done" ? null : (
                     <div className="ios-action-stack">
                       <div className="ios-connected-bar">
-                        <span className="acct-chip"><i className="status-dot" /> {shortAddr(account)}</span>
+                        <span className="acct-chip">{shortAddr(account)}</span>
                         <button type="button" className="ios-link-btn" onClick={() => { setAccount(""); setPayErr(""); }}>
                           Disconnect
                         </button>
@@ -385,7 +385,7 @@ export default function Pay({ payload }) {
 
                   {txHash && (
                     <div className={`tx-box ${payState === "done" ? "ok" : ""}`}>
-                      <span className="tx-k">{payState === "done" ? "Paid on-chain ✓" : "Transaction sent — confirming…"}</span>
+                      <span className="tx-k">{payState === "done" ? "Paid on-chain ✓" : "Transaction sent, confirming…"}</span>
                       <a className="mono" href={explorerTx(txHash)} target="_blank" rel="noreferrer">{shortAddr(txHash)} ↗</a>
                       {payState === "done" && (
                         <p>{sharesDisplay(inv.s)} {sym} {paidWith === "shares" ? "transferred" : "minted"} to {shortAddr(inv.t)}.</p>
@@ -405,7 +405,7 @@ export default function Pay({ payload }) {
             <details className="ios-disclosure ios-verify-card">
               <summary>Verify this quote yourself</summary>
               <p className="ios-caption">
-                Exact request this page makes — runs the same live Elysium simulation and returns the call your wallet signs.
+                Exact request this page makes: runs the same live Elysium simulation and returns the call your wallet signs.
               </p>
               <pre>{verifyCurl}</pre>
               <p className="ios-caption">

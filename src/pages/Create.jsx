@@ -17,10 +17,10 @@ export default function Create({ query }) {
     const n = Number(query.get("usd") || 100);
     return n > 0 && n <= 100000 ? n : 100;
   });
-  const [memo, setMemo] = useState("Design work — December 2026");
+  const [memo, setMemo] = useState("Design work, December 2026");
   const [payee, setPayee] = useState("");
   const [asGift, setAsGift] = useState(false);
-  const [giftMsg, setGiftMsg] = useState("Happy holidays — a little slice of the basket.");
+  const [giftMsg, setGiftMsg] = useState("Happy holidays! A little slice of the basket.");
   const [err, setErr] = useState("");
   const [made, setMade] = useState(null);
   const [copied, setCopied] = useState(false);
@@ -73,10 +73,10 @@ export default function Create({ query }) {
     setErr("");
     const t = payee.trim();
     if (!card) { setErr("Choose a composite first."); return; }
-    if (!card.valueUsd) { setErr("This composite has no trusted USD value right now — pick another."); return; }
+    if (!card.valueUsd) { setErr("This composite has no trusted USD value right now. Pick another."); return; }
     if (!isAddress(t) || t.toLowerCase() === ZERO) { setErr("Enter the wallet address you want to be paid at (0x…)."); return; }
     if (!(Number(amount) > 0) || Number(amount) > 100000) { setErr("Enter an invoice amount between $1 and $100,000."); return; }
-    if (!sharesWei) { setErr("Amount is too small for this basket — increase it."); return; }
+    if (!sharesWei) { setErr("Amount is too small for this basket. Increase it."); return; }
     const payload = {
       v: 1, c: card.address, s: sharesWei, y: card.symbol,
       m: (memo || "").trim().slice(0, 160),
@@ -94,7 +94,7 @@ export default function Create({ query }) {
   async function copy() {
     if (!made) return;
     try { await navigator.clipboard.writeText(made.link); setCopied(true); setTimeout(() => setCopied(false), 1800); }
-    catch { setErr("Copy failed — select the link text and copy it manually."); }
+    catch { setErr("Copy failed. Select the link text and copy it manually."); }
   }
 
   const validPayee = isAddress(payee.trim()) && payee.trim().toLowerCase() !== ZERO;
@@ -106,7 +106,7 @@ export default function Create({ query }) {
           <Link to="/" className="ios-back">
             <span className="ios-chev" aria-hidden="true">‹</span> Home
           </Link>
-          <span className="ios-net-pill"><i className="status-dot" /> Elysium · 99901</span>
+          <span className="ios-net-pill">Elysium · 99901</span>
         </div>
 
         <div className="ios-header">
@@ -158,7 +158,7 @@ export default function Create({ query }) {
                         <option value="">{others.length} available</option>
                         {others.map((c) => (
                           <option key={c.address} value={c.address.toLowerCase()}>
-                            {c.symbol} — {c.name} · {usd(c.valueUsd)}
+                            {c.symbol}: {c.name} · {usd(c.valueUsd)}
                           </option>
                         ))}
                       </select>
@@ -238,7 +238,7 @@ export default function Create({ query }) {
                       maxLength={160}
                       value={memo}
                       onChange={(e) => setMemo(e.target.value)}
-                      placeholder="Design work — December 2026"
+                      placeholder="Design work, December 2026"
                     />
                   </div>
 
@@ -294,14 +294,14 @@ export default function Create({ query }) {
                 <div className="ios-sheet-card-head">
                   <span>{asGift ? "🎁 Gift Preview" : "Invoice Preview"}</span>
                   <span className="ios-live-mini">
-                    <i className="status-dot" /> {pvLoading ? "Re-quoting…" : "Live"}
+                    {pvLoading ? "Re-quoting…" : "Quote"}
                   </span>
                 </div>
 
                 <div className="ios-pv-hero">
                   <span className="ios-pv-k">You receive</span>
                   <strong className="ios-pv-val">
-                    {sharesWei && card ? `${sharesDisplay(sharesWei)} ${card.symbol}` : "—"}
+                    {sharesWei && card ? `${sharesDisplay(sharesWei)} ${card.symbol}` : "-"}
                   </strong>
                   <small>
                     {preview
@@ -321,7 +321,7 @@ export default function Create({ query }) {
                   <div className="ios-kv">
                     <span>All-in cost</span>
                     <b className={(preview?.executionCostBps ?? 0) > 50 ? "warn" : "good"}>
-                      {preview ? costBps(preview.executionCostBps) : "—"}
+                      {preview ? costBps(preview.executionCostBps) : "-"}
                       {preview && <small> before gas</small>}
                     </b>
                   </div>

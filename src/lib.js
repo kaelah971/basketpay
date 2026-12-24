@@ -14,7 +14,7 @@ export const SAMPLE_PAYLOAD = {
   c: "0xc76051ec06d24f434d8cca2929c90af32fee3a66",
   s: "10021038000000000000",
   y: "MEGACAP",
-  m: "Logo design — December 2026 (sample invoice)",
+  m: "Logo design, December 2026 (sample invoice)",
   t: "0x000000000000000000000000000000000000dEaD",
   u: 100,
   d: 1,
@@ -34,15 +34,15 @@ export const isAddress = (a) => typeof a === "string" && /^0x[0-9a-fA-F]{40}$/.t
 export const ZERO = "0x0000000000000000000000000000000000000000";
 
 export function usd(n, digits = 2) {
-  if (n == null || Number.isNaN(Number(n))) return "—";
+  if (n == null || Number.isNaN(Number(n))) return "-";
   return Number(n).toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 export function hype(n, digits = 4) {
-  if (n == null || Number.isNaN(Number(n))) return "—";
+  if (n == null || Number.isNaN(Number(n))) return "-";
   return Number(n).toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 export function costBps(bps) {
-  if (bps == null) return "—";
+  if (bps == null) return "-";
   const n = Math.round(bps);
   return `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n)} bps`;
 }
@@ -236,7 +236,7 @@ export async function waitForReceipt(hash, timeoutMs = 90000) {
     } catch { /* retry */ }
     await new Promise((r) => setTimeout(r, 2000));
   }
-  throw new Error("Timed out waiting for the transaction receipt. It may still land — check the explorer link.");
+  throw new Error("Timed out waiting for the transaction receipt. It may still land. Check the explorer link.");
 }
 
 export function walletError(e) {

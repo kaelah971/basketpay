@@ -15,7 +15,7 @@ const PAYEE = "0x000000000000000000000000000000000000bEEF";
 const FAKE_HASH = "0x" + "ab".repeat(32);
 const ZAP_SELECTOR = toFunctionSelector("zapIn((address,uint256,(address,address,uint24,int24,address)[][],uint256[],address,uint256))");
 
-const payload = { v: 1, c: "0xc76051ec06d24f434d8cca2929c90af32fee3a66", s: "1000000000000000000", y: "MEGACAP", m: "Mock wallet test — 1 MEGACAP", t: PAYEE, u: 10.0, d: 0, ts: Date.now() };
+const payload = { v: 1, c: "0xc76051ec06d24f434d8cca2929c90af32fee3a66", s: "1000000000000000000", y: "MEGACAP", m: "Mock wallet test, 1 MEGACAP", t: PAYEE, u: 10.0, d: 0, ts: Date.now() };
 // d:0 is treated as not-demo; build without the key to match real links
 delete payload.d;
 const b64 = Buffer.from(JSON.stringify(payload), "utf8").toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");

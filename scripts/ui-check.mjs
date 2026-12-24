@@ -43,7 +43,7 @@ await page.screenshot({ path: path.join(outDir, "home-proof.png") });
 await page.goto(BASE + "/new", { waitUntil: "networkidle" });
 await page.waitForTimeout(1500);
 await page.locator("#amt").fill("100");
-await page.locator("#memo").fill("Logo design — December 2026");
+await page.locator("#memo").fill("Logo design, December 2026");
 await page.locator("#payee").fill("0x000000000000000000000000000000000000dEaD");
 await page.waitForTimeout(2500);
 const pv = await page.locator(".pv").innerText().catch(() => "(no preview)");
