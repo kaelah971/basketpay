@@ -1,10 +1,20 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { FLAGSHIPS, apiJson, loadComposites, usd, hype, costBps, sharesDisplay, usdToSharesWei, REPO_URL } from "../lib.js";
+import { FLAGSHIPS, SAMPLE_INVOICE, apiJson, loadComposites, usd, hype, costBps, sharesDisplay, usdToSharesWei, REPO_URL } from "../lib.js";
 import { go } from "../App.jsx";
 import proof from "../../evidence/receipts/quotes-summary.json";
+import sweep from "../../evidence/receipts/sweep-summary.json";
+import sweepPre from "../../evidence/receipts/sweep-summary-pre-fix.json";
+import adversarial from "../../evidence/receipts/adversarial.json";
+import gas from "../../evidence/receipts/historical-gas.json";
+import forward from "../../evidence/receipts/quotes-forward-summary.json";
 
 const agg = proof.aggregates;
+const fwdAgg = forward.aggregates;
 const SIZE_ROWS = proof.cases.filter((c) => !c.error);
+// Real single zap calls only (not the Multicall3 batch, not the sell) — two historical buys of MEGACAP and COMPUTE.
+const singleBuys = gas.txs.filter((t) => t.kind === "buy" && t.to.toLowerCase() === "0x8d92c4691a737840c7555fc00fbbb84df5190490");
+const gasLow = Math.min(...singleBuys.map((t) => t.feeUsd));
+const gasHigh = Math.max(...singleBuys.map((t) => t.feeUsd));
 
 function FallbackWeights({ symbol }) {
   const w = {
@@ -99,6 +109,7 @@ export default function Home() {
               <a className="btn btn-ink btn-lg" href="#/new">Create a payment link</a>
               <button type="button" className="btn btn-ghost btn-lg" onClick={() => document.getElementById("quote")?.scrollIntoView({ behavior: "smooth" })}>Try a live quote</button>
             </div>
+            <a className="sample-link" href={SAMPLE_INVOICE}>or open a sample invoice — payments disabled, no wallet needed →</a>
             <ul className="hero-points">
               <li><b>1 signature</b> from the payer. HYPE in, shares out.</li>
               <li><b>Your wallet</b> holds the shares from the first block. No escrow.</li>
@@ -280,10 +291,10 @@ export default function Home() {
               );
             })}
           </div>
-          {list && list.filter((c) => !c.byMontra && c.valueUsd && !c.inKindOnly).length > 0 && (
+          {list && list.filter((c) => !c.byMontra && c.valueUsd && c.trusted && !c.inKindOnly && c.heldUsd >= 100).length > 0 && (
             <p className="fineprint center">
-              Any other priced composite that has a zap route is accepted too — {list.filter((c) => !c.byMontra && c.valueUsd && !c.inKindOnly).length} more in the
-              create form. Anyone can make a composite; go by the address, not the name.
+              Any other composite is accepted too when it is priced, trusted, zap-reachable and holds at least $100 — {list.filter((c) => !c.byMontra && c.valueUsd && c.trusted && !c.inKindOnly && c.heldUsd >= 100).length} more in the
+              create form. Smaller baskets were left out: at $100 their quotes cost +1.3% to +2,000%. Anyone can make a composite; go by the address, not the name.
             </p>
           )}
         </div>
@@ -336,6 +347,11 @@ export default function Home() {
             </table>
           </div>
           <p className="fineprint light">
+            Forward pass 29 min later: <b>{fwdAgg.boundedSuccess}/{forward.cases.length}</b> bounded, $100 median {fwdAgg.medianCostBpsAt100} bps, worst {fwdAgg.worstCostBpsAt100} bps ({fwdAgg.costBpsRangeAll[0]} to +{fwdAgg.costBpsRangeAll[1]} bps).
+            Coverage sweep: <b>{sweep.succeeded}/{sweep.attempted}</b> priced zap-reachable composites quoted a $100 invoice after
+            the bound fix (first pass {sweepPre.succeeded}/{sweepPre.attempted}; failures and root cause in DEVLOG).
+            Adversarial checks: <b>{adversarial.passed}/{adversarial.total}</b>. Gas on real historical zap buys: {singleBuys.map((t) => t.gasUsed.toLocaleString("en-US")).join(" and ")} gas,
+            about {usd(gasLow, 3)}–{usd(gasHigh, 3)} at HYPE {usd(gas.hypeUsd)}. No transaction was broadcast by us.
             Cost = (HYPE spent × HYPE/USD − redeem value of shares) ÷ redeem value, before gas. Redeem value is the previewed
             mint amounts at Montra API leg prices. ELON at $25 printed −3 bps, i.e. the zap was briefly cheaper than redeem
             value. Full method and thresholds written before the run in <code>PROTOCOL.md</code>; receipts in <code>evidence/</code>.

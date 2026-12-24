@@ -95,4 +95,5 @@ Falsifier: any frozen case reverts in the bounded re-simulation, returns a spend
 
 ## Post-hoc changes (append only)
 
-- (none yet)
+- **24 Dec 2026, 18:34 UTC — wrapped-leg bound uses the zap's own quote, not `previewMint`.** The first sweep pass (engine v1) failed on 8 of 47 zap-reachable composites (39/47, 83%). Every failure was `Slipped(index, amount, bound)` on a wrapped-HYPE or reward leg. Root cause: for composites with claim legs (`claimMask != 0`), the mint harvests rewards before it reads balances, so the zap's WHYPE spend (`spent[i]` from the unbounded quote) can exceed `previewMint(shares)[i]`; bounding the wrapped leg by `previewMint + 0.5%` was too tight. Engine v2 sets every leg's `maxSpend[i]` from the zap's own `spent[i]` quote (+0.5% for the 1:1 wrapped leg, +1% for swapped legs). The graded flagship set had `claimMask == 0` and was unaffected; a new sweep pass and the forward re-check are reported separately. Pre-fix receipts kept in `evidence/receipts/sweep-pre-fix/` and `sweep-summary-pre-fix.json`. Results already seen before this change: the 12 graded flagship quotes (pass) and the pre-fix sweep (39/47).
+- **24 Dec 2026, 18:35 UTC — forward pass.** The 12 frozen flagship cases are re-run later with engine v2 as a forward re-check (`evidence/receipts/quotes-forward-summary.json`); the graded receipts remain the engine-v1 snapshot.

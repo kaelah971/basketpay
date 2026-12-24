@@ -48,7 +48,7 @@ export default function App() {
   const parts = seg.split("/").filter(Boolean);
   let page = <Home />;
   if (parts[0] === "new") page = <Create query={new URLSearchParams(query || "")} />;
-  else if (parts[0] === "pay" && parts[1]) page = <Pay payload={parts[1]} />;
+  else if (parts[0] === "pay" && parts[1]) page = <Pay key={parts[1]} payload={parts[1]} />;
   else if (parts[0] === "pay") page = <Pay payload="" />;
 
   return (

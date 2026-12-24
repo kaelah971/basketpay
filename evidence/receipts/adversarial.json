@@ -1,0 +1,79 @@
+{
+  "runAt": "2026-12-24T18:31:31.247Z",
+  "prod": "https://basketpay-kaelah-s-projects.vercel.app",
+  "passed": 10,
+  "total": 10,
+  "allPassed": true,
+  "results": [
+    {
+      "name": "zero shares",
+      "expect": "refused",
+      "ok": true,
+      "outcome": "shares must be positive",
+      "detail": null
+    },
+    {
+      "name": "non-composite address",
+      "expect": "refused",
+      "ok": true,
+      "outcome": "Montra API 404 on /api/composites/0x063f7cc5339f92a5fd7baf3d22233044fda1f327",
+      "detail": null
+    },
+    {
+      "name": "recipient zero address (engine)",
+      "expect": "refused by zap",
+      "ok": true,
+      "outcome": "execution reverted | {\"code\":3,\"message\":\"execution reverted\",\"data\":\"0x67a2cc26\"}",
+      "detail": null
+    },
+    {
+      "name": "recipient zero address (HTTP API)",
+      "expect": "HTTP 400",
+      "ok": true,
+      "outcome": "HTTP 400: Invalid recipient address",
+      "detail": null
+    },
+    {
+      "name": "unpriced/no-route composite (MAX)",
+      "expect": "refused cleanly",
+      "ok": true,
+      "outcome": "No zap route for ICE",
+      "detail": null
+    },
+    {
+      "name": "missing API leg",
+      "expect": "refused, no partial quote",
+      "ok": true,
+      "outcome": "No API leg for asset 0x11265018bF2d5a99fb71EFaE73aD670203C1dF44",
+      "detail": null
+    },
+    {
+      "name": "bound violation (maxSpend below quote)",
+      "expect": "revert Slipped",
+      "ok": true,
+      "outcome": "execution reverted | {\"code\":3,\"message\":\"execution reverted\",\"data\":\"0x994fecf500000000000000000000000000000000000000000000000002086df481241f5500000000000000000000000000000000000000000000000002086df481241f58\"}",
+      "detail": null
+    },
+    {
+      "name": "HTTP zero shares",
+      "expect": "HTTP 400",
+      "ok": true,
+      "outcome": "HTTP 400: shares must be positive",
+      "detail": null
+    },
+    {
+      "name": "HTTP bad composite",
+      "expect": "HTTP 400",
+      "ok": true,
+      "outcome": "HTTP 400: Montra API 404 on /api/composites/0x063f7cc5339f92a5fd7baf3d22233044fda1f327",
+      "detail": null
+    },
+    {
+      "name": "HTTP bad shares",
+      "expect": "HTTP 400",
+      "ok": true,
+      "outcome": "HTTP 400: shares must be a positive decimal number",
+      "detail": null
+    }
+  ]
+}

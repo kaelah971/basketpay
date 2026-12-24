@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { FLAGSHIPS, REPO_URL, apiJson, isAddress, loadComposites, sharesDisplay, shortAddr, usd, usdToSharesWei, costBps, hype, encodePayload, ZERO } from "../lib.js";
+import { FLAGSHIPS, REPO_URL, SAMPLE_INVOICE, apiJson, isAddress, loadComposites, sharesDisplay, shortAddr, usd, usdToSharesWei, costBps, hype, encodePayload, ZERO } from "../lib.js";
 
 export default function Create({ query }) {
   const [list, setList] = useState(null);
@@ -30,7 +30,9 @@ export default function Create({ query }) {
   }, []);
 
   const card = useMemo(() => (list || []).find((c) => c.address.toLowerCase() === basket.toLowerCase()), [list, basket]);
-  const others = useMemo(() => (list || []).filter((c) => !c.byMontra && c.valueUsd && !c.inKindOnly).slice(0, 40), [list]);
+  // Other composites are offered only when priced, trusted, zap-reachable and holding at least $100 of value.
+  // (In the 47-composite $100 sweep, smaller baskets quoted at +130 to +201,783 bps — not fair to offer as invoices.)
+  const others = useMemo(() => (list || []).filter((c) => !c.byMontra && c.valueUsd && c.trusted && !c.inKindOnly && c.heldUsd >= 100).slice(0, 30), [list]);
 
   // shares are fixed when the link is made, at the current share value
   const sharesWei = useMemo(() => {
@@ -120,6 +122,7 @@ export default function Create({ query }) {
                       <option key={c.address} value={c.address.toLowerCase()}>{c.symbol} — {c.name} · {usd(c.valueUsd)} / share</option>
                     ))}
                   </select>
+                  <p className="hint">Other composites appear only when priced, trusted, zap-reachable and holding at least $100 — smaller baskets took +1.3% to +2,000% to quote at $100 in our sweep.</p>
                 </div>
               )}
               {!card && list && <p className="hint">Loading basket…</p>}

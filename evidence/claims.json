@@ -2,11 +2,83 @@
   "claims": [
     {
       "id": "C1",
-      "claim": "<Headline claim: one sentence with comparator and sample>",
-      "value": "<NUMBER / DELTA>",
+      "claim": "12 of 12 bounded CompositeZapV3.zapIn simulations succeeded on live Elysium state: 4 flagship composites x $25/$100/$500 invoices, 24 Dec 2026 18:18 UTC, before gas (simulated eth_call, no transaction broadcast)",
+      "value": "12/12",
       "kind": "measured",
-      "receipt": "evidence/receipts/<FILE>",
-      "command": "<COMMAND THAT REPRODUCES IT>"
+      "receipt": "evidence/receipts/quotes-summary.json",
+      "command": "node scripts/check-quotes.mjs"
+    },
+    {
+      "id": "C2",
+      "claim": "$100 invoice all-in cost over redeem value: 28.5 bps median across the 4 flagship composites (MEGACAP 55, COMPUTE 32, BEDROCK 25, ELON 8 bps); worst 55 bps",
+      "value": "28.5 bps median / 55 bps worst",
+      "kind": "measured",
+      "receipt": "evidence/receipts/quotes-summary.json",
+      "command": "node scripts/check-quotes.mjs"
+    },
+    {
+      "id": "C3",
+      "claim": "All 12 graded cases ($25-$500): all-in cost -3 to +77 bps over redeem value, before gas",
+      "value": "-3 to +77 bps",
+      "kind": "measured",
+      "receipt": "evidence/receipts/quotes-summary.json",
+      "command": "node scripts/check-quotes.mjs"
+    },
+    {
+      "id": "C4",
+      "claim": "Coverage sweep: 47 of 47 priced zap-reachable composites quoted a $100 invoice after the wrapped-leg bound fix (first pass 39/47, failures kept in sweep-summary-pre-fix.json); median 20 bps, range -47 to +201,783 bps (TLB, 12-leg tiny basket)",
+      "value": "47/47 (100%)",
+      "kind": "measured",
+      "receipt": "evidence/receipts/sweep-summary.json",
+      "command": "node scripts/check-quotes.mjs"
+    },
+    {
+      "id": "C5",
+      "claim": "Adversarial and fail-closed checks: 10 of 10 passed (zero shares, non-composite address, zero recipient via engine and HTTP, unpriced/no-route composite, missing API leg, bound violation revert, three HTTP 400 cases)",
+      "value": "10/10",
+      "kind": "measured",
+      "receipt": "evidence/receipts/adversarial.json",
+      "command": "node scripts/check-quotes.mjs"
+    },
+    {
+      "id": "C6",
+      "claim": "Gas measured on real historical single zapIn buys: 429,629 gas (MEGACAP) and 805,296 gas (COMPUTE), i.e. 0.000215 and 0.000403 HYPE, $0.015 and $0.028 at HYPE $68.24; not our transactions",
+      "value": "429,629 / 805,296 gas ($0.015-$0.028)",
+      "kind": "measured",
+      "receipt": "evidence/receipts/historical-gas.json",
+      "command": "node scripts/check-quotes.mjs"
+    },
+    {
+      "id": "C7",
+      "claim": "Montra API snapshot 24 Dec 2026 18:32 UTC: 53 composites listed, 52 priced, 32 unique holders, $33,568 held in all; Montra's own 4 composites hold $32,863 of it",
+      "value": "53 / 52 / 32 / $33.6k / $32.9k",
+      "kind": "measured",
+      "receipt": "evidence/receipts/ecosystem-snapshot.json",
+      "command": "node scripts/check-quotes.mjs"
+    },
+    {
+      "id": "C8",
+      "claim": "9 tokens have been launched with a composite as their quote asset (12-13 Dec 2026); 0 have any 24h volume and 4 have any holder at snapshot; live API lists 4 composites as recommended launch quotes (ELON, BEDROCK, COMPUTE, MEGACAP) while the docs say none is listed today",
+      "value": "9 launched, 0 with volume",
+      "kind": "measured",
+      "receipt": "evidence/receipts/ecosystem-snapshot.json",
+      "command": "node scripts/check-quotes.mjs"
+    },
+    {
+      "id": "C9",
+      "claim": "Quote engine latency per quote (API + RPC + two zap simulations): median 2,443 ms, max 2,757 ms across the 12 graded cases",
+      "value": "2.44 s median / 2.76 s max",
+      "kind": "measured",
+      "receipt": "evidence/receipts/quotes-summary.json",
+      "command": "node scripts/check-quotes.mjs"
+    },
+    {
+      "id": "C10",
+      "claim": "Forward re-check pass at 18:47 UTC (29 min after the graded run, engine v2, fresh shares conversion, same 12 frozen cases): 12/12 bounded simulations succeeded; $100 median 28.5 bps, worst 45 bps; range -11 to +67 bps",
+      "value": "12/12 · 28.5 bps median · 45 bps worst",
+      "kind": "measured",
+      "receipt": "evidence/receipts/quotes-forward-summary.json",
+      "command": "node scripts/check-quotes.mjs"
     }
   ]
 }

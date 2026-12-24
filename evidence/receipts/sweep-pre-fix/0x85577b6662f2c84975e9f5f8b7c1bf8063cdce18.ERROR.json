@@ -1,0 +1,11 @@
+{
+  "runAt": "2026-12-24T18:32:02.796Z",
+  "symbol": "TLB",
+  "address": "0x85577b6662f2c84975e9f5f8b7c1bf8063cdce18",
+  "error": "execution reverted",
+  "rpc": {
+    "code": 3,
+    "message": "execution reverted",
+    "data": "0x994fecf500000000000000000000000000000000000000000000000014b0b7cb13707c26000000000000000000000000000000000000000000000001ae00597eee93f33b"
+  }
+}

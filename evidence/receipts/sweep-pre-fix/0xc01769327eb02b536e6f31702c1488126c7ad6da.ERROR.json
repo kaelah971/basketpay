@@ -1,0 +1,11 @@
+{
+  "runAt": "2026-12-24T18:32:02.796Z",
+  "symbol": "GLITCH",
+  "address": "0xc01769327eb02b536e6f31702c1488126c7ad6da",
+  "error": "execution reverted",
+  "rpc": {
+    "code": 3,
+    "message": "execution reverted",
+    "data": "0x994fecf500000000000000000000000000000000000000000000000016c7e7f9f0a4cc890000000000000000000000000000000000000000000000001872f913fae03876"
+  }
+}

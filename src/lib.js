@@ -5,6 +5,8 @@ export const RPC_URL = "https://rpc.elysium.kinetiq.xyz";
 export const EXPLORER = "https://elysium.kinetiq.xyz";
 export const COMPOSITES_URL = "https://composites.montramarkets.xyz";
 export const REPO_URL = "https://github.com/kaelah971/basketpay";
+// A sample invoice (10.021038 MEGACAP, $100, memo, demo payee, payments disabled) for the judge path.
+export const SAMPLE_INVOICE = "#/pay/eyJ2IjoxLCJjIjoiMHhjNzYwNTFlYzA2ZDI0ZjQzNGQ4Y2NhMjkyOWM5MGFmMzJmZWUzYTY2IiwicyI6IjEwMDIxMDM4MDAwMDAwMDAwMDAwIiwieSI6Ik1FR0FDQVAiLCJtIjoiTG9nbyBkZXNpZ24g4oCUIERlY2VtYmVyIDIwMjYgKHNhbXBsZSBpbnZvaWNlKSIsInQiOiIweDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMGRFYUQiLCJ1IjoxMDAsImQiOjEsInRzIjoxNzk4MTM3NjAwMDAwfQ";
 
 // Same four composites Montra made and lists first as recommended quote assets.
 export const FLAGSHIPS = [

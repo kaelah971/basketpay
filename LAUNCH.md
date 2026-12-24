@@ -1,74 +1,69 @@
-# Launch and Demo Pack — BasketPay (Montra Holidays 2026)
+# Launch Pack — BasketPay (Montra Holidays 2026, Composites)
 
-Fill every field from verified facts and claims in `evidence/claims.json`. Never invent a number.
+Everything here is **draft text the user can post or skip**. The Composites track's published rules do **not** require an X post, hashtags, quotes or a video; the entry is the 4-step form (see `SUBMISSION-ANSWERS.md`). Nothing here has been posted.
 
-## X / social launch post
+## X / social launch post (draft, 280-char-friendly thread)
 
-<Hook line: real event, date, stakes.>
+**1/4**
+> Every crypto freelancer knows the drill: invoice in dollars, get paid in a token, then spend an afternoon deciding what to hold.
+> I built BasketPay for the Montra Holidays Composites track: invoice in dollars, client pays HYPE, you get paid in a whole basket. 🧺
 
-<One sentence: what BasketPay does, for whom.>
+**2/4**
+> How it works: your payment link fixes the invoice in shares of MEGACAP, COMPUTE, BEDROCK or ELON.
+> The client connects a wallet and signs once. Montra's official zap buys the tokens inside, mints the exact shares and sends them straight to your wallet.
+> No new contracts. No custody. No account.
 
-How it works:
-- <Mechanic 1, real label>
-- <Mechanic 2, real label>
-- <Mechanic 3, real label>
+**3/4**
+> What I proved on live Elysium state (24 Dec):
+> • 12/12 bounded zap simulations succeeded ($25/$100/$500 × 4 baskets)
+> • $100 invoice: median +28.5 bps over redeem value, worst +55 bps
+> • 47/47 priced zap-reachable composites quote a $100 payment
+> • 10/10 bad-input checks refused
+> Gas on real zap buys: ~$0.015–$0.028. No transaction was broadcast by me.
 
-What it did:
-- <Number> vs <baseline>, on <N> <sample>
-- <Number>, across <N> runs / events / tests
-- <Number>
-- <Real execution proof: order id, fill time, or tx hash>
+**4/4**
+> Honest limits: real wallet checkout is built but not yet tested with funds; the payer needs HYPE on Elysium; quotes move, so every payment re-quotes with +1% bounds and a 10-min deadline.
+> Try a live quote / sample invoice (no wallet needed):
+> https://basketpay-kaelah-s-projects.vercel.app/
+> Code + receipts:
+> https://github.com/kaelah971/basketpay
+> Built for @MontraXYZ Holidays · Composites. Thanks to the Montra team.
 
-Why only <sponsor>: <primitive is load-bearing because ...>
+**Single-post variant:**
 
-<Honest caveat or what broke.>
+> Get paid in a whole basket.
+>
+> For the Montra Holidays Composites track I built BasketPay: invoice in dollars, client pays HYPE, you receive shares of MEGACAP / COMPUTE / BEDROCK / ELON directly in your wallet — one signature, no new contracts, no custody.
+>
+> Measured on live Elysium state: 12/12 quote simulations succeeded; $100 invoice +28.5 bps median (55 worst) over redeem value; 47/47 zap-reachable composites quote; 10/10 bad inputs refused. No transaction broadcast.
+>
+> Honest: wallet checkout built but not yet tested with funds; payer needs HYPE on Elysium.
+>
+> Try it (no wallet needed): https://basketpay-kaelah-s-projects.vercel.app/
+> Code: https://github.com/kaelah971/basketpay
+> Built for @MontraXYZ Holidays · Composites 🧺
 
-Try it, no wallet/sign-in needed: <URL>
-Code: <URL>
+## Build-in-public updates (if the user wants a thread, all optional)
 
-Built for Montra Holidays 2026 by <sponsor/team>. Thank you to <judges, team, other winners>.
+- **Day 1 (24 Dec, 19:00 UTC):** Frozen the test set, ran 12 live-state quotes: 12/12 bounded, median +28.5 bps at $100. First sweep failed on 8/47 composites with reward legs — `Slipped` on the wrapped leg; found `previewMint` leaves out rewards a mint harvests first, fixed the bound to use the zap's own quote, sweep now 47/47. Kept the failed receipts.
+- **Submission (fill when sent):** Submitted BasketPay to the Montra Holidays Composites track: <link to form confirmation if any>. Live: https://basketpay-kaelah-s-projects.vercel.app/
+- **Result (fill when announced 25 Dec):** <placement / prize / feedback>
 
-## Win announcement post
+## Demo video script (75–90 seconds; optional, not required by the rules)
 
-BasketPay won <placement> at Montra Holidays 2026 by <sponsor>.
-
-<One sentence: what it does for the user.>
-
-What it did during the event:
-- <Number with comparator / sample>
-- <Number>
-- <Number>
-
-<Why the core technology is the centre, or one honest line.>
-
-Thank you to <sponsor> and the judges, and congratulations to the other winners.
-
-Try it, no <wallet/login> needed: <URL>
-Code: <URL>
-
-## Build-in-public updates
-
-- Day 1:
-- Day 2:
-- Day 3:
-- Submission / launch:
-- Result:
-
-## Demo video script (60 to 90 seconds)
-
-| Time | Beat | What is on screen / said |
+| Time | Beat | On screen / said |
 | --- | --- | --- |
-| 0 to 10 s | Problem: named person, date, cost | |
-| 10 to 25 s | What it is and what it does | |
-| 25 to 45 s | Live product action | |
-| 45 to 60 s | Headline proof + verify command or receipt | |
-| 60 to 75 s | Why sponsor primitive is essential | |
-| 75 to 90 s | One honest limit, then try and code links | |
+| 0–10 s | Problem: named person, date, cost | "A freelance designer invoices a client $100 on 24 December. The client can only pay HYPE. She doesn't want $100 of HYPE — she wants the basket she would have bought anyway." |
+| 10–20 s | What it is | "BasketPay turns that invoice into 10.021038 MEGACAP. The client pays HYPE, the shares land in her wallet in one signature, with Montra's official zap. No new contracts, no custody." |
+| 20–40 s | Live product | Open the landing page → live quote flips from $100 to 1.466 HYPE → 10.021038 MEGACAP. Open `#/new`, type amount + payee, copy link. Open the sample invoice: live quote at block 30,743,809, legs table, "This is a sample invoice". |
+| 40–58 s | Headline proof | Show the proof table / `evidence/receipts/quotes-summary.json`: 12/12 bounded simulations; $100 median +28.5 bps, worst +55 bps; range −3 to +77 bps. Run `npm run verify` → `VERIFY OK — receipts reconcile, thresholds hold`. Mention 47/47 sweep and 10/10 adversarial checks. |
+| 58–72 s | Why only Montra | Show `lib/montra.js` / the `zapIn` call: "One call to CompositeZapV3.zapIn with `to = payee`; the composite's `previewMint` and `assets()` drive the quote; `isComposite` on the factory refuses lookalikes. Remove composites or the zap's recipient and nothing settles." |
+| 72–88 s | One honest limit + links | "No real wallet payment yet — these are mainnet-state simulations; the wallet checkout is built and untested with funds, and the payer needs HYPE on Elysium. Try a quote or make a link at basketpay-kaelah-s-projects.vercel.app — receipts at github.com/kaelah971/basketpay." |
 
 ## Required compliance items
 
-- [ ] Mentions / tags:
-- [ ] Required quote post / official link:
-- [ ] Hashtags:
-- [ ] Video attached / linked:
-- [ ] Links use the final repo and live URL:
+- [ ] Mentions / tags: @MontraXYZ (if posting; not required by the Composites track rules)
+- [ ] Required quote post / official link: none published for this track
+- [ ] Hashtags: none required
+- [ ] Video attached / linked: optional (not required)
+- [x] Links use the final live URL and repo: https://basketpay-kaelah-s-projects.vercel.app/ · https://github.com/kaelah971/basketpay

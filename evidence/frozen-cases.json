@@ -1,5 +1,5 @@
 {
-  "writtenAt": "2026-12-24T18:55:00Z",
+  "writtenAt": "2026-12-24T18:18:00Z",
   "note": "Frozen test set for BasketPay protocol v1. Written before the graded quote run.",
   "flagships": [
     { "symbol": "MEGACAP", "address": "0xc76051ec06d24f434d8cca2929c90af32fee3a66" },

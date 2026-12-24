@@ -1,0 +1,74 @@
+{
+  "fetchedAt": "2026-12-24T18:38:30.041Z",
+  "note": "Gas of real historical zap buy/sell transactions on the flagship composites, read from Elysium transaction receipts. kind=buy|sell for direct CompositeZapV3 calls, batch for a Multicall3 aggregate. Not our transactions. USD at current HYPE/USD.",
+  "hypeUsd": 68.2405,
+  "txs": [
+    {
+      "symbol": "MEGACAP",
+      "txHash": "0x61278d6a4a061268ed88d7f3adb09ca26e8e2b7d295c96cbeab9bca249cf9bdc",
+      "block": 29697177,
+      "status": "0x1",
+      "gasUsed": 429629,
+      "effectiveGasPrice": 500500000,
+      "feeHype": 0.00021503,
+      "feeUsd": 0.0147,
+      "from": "0x4f4c3a3ab3423866849b986b60eb53df2e8602e4",
+      "to": "0x8d92c4691a737840c7555fc00fbbb84df5190490",
+      "kind": "buy"
+    },
+    {
+      "symbol": "MEGACAP",
+      "txHash": "0x9bbca95eefe7ec4675ddf62ff001e871ade42c5a1b3df75e0574c898d9e4eb35",
+      "block": 29730627,
+      "status": "0x1",
+      "gasUsed": 1180233,
+      "effectiveGasPrice": 500000000,
+      "feeHype": 0.00059012,
+      "feeUsd": 0.0403,
+      "from": "0x4f4c3a3ab3423866849b986b60eb53df2e8602e4",
+      "to": "0xca11bde05977b3631167028862be2a173976ca11",
+      "kind": "batch"
+    },
+    {
+      "symbol": "COMPUTE",
+      "txHash": "0x1b5435c33f3bcbbdd436156572915fea240354c7b3bf6e0385480292ab54e7c0",
+      "block": 30308823,
+      "status": "0x1",
+      "gasUsed": 805296,
+      "effectiveGasPrice": 500110000,
+      "feeHype": 0.00040274,
+      "feeUsd": 0.0275,
+      "from": "0x9d5765595a92c560c8759d2a9c375c66123765a5",
+      "to": "0x8d92c4691a737840c7555fc00fbbb84df5190490",
+      "kind": "buy"
+    },
+    {
+      "symbol": "MEGACAP",
+      "txHash": "0xf37acb63c34d64e857dd1ec22378e3e61623024c29455525a8c6543b57b23be3",
+      "block": 29727852,
+      "status": "0x1",
+      "gasUsed": 351004,
+      "effectiveGasPrice": 500000000,
+      "feeHype": 0.0001755,
+      "feeUsd": 0.012,
+      "from": "0x4f4c3a3ab3423866849b986b60eb53df2e8602e4",
+      "to": "0x8d92c4691a737840c7555fc00fbbb84df5190490",
+      "kind": "sell"
+    },
+    {
+      "symbol": "BEDROCK",
+      "txHash": "0x9bbca95eefe7ec4675ddf62ff001e871ade42c5a1b3df75e0574c898d9e4eb35",
+      "block": 29730627,
+      "status": "0x1",
+      "gasUsed": 1180233,
+      "effectiveGasPrice": 500000000,
+      "feeHype": 0.00059012,
+      "feeUsd": 0.0403,
+      "from": "0x4f4c3a3ab3423866849b986b60eb53df2e8602e4",
+      "to": "0xca11bde05977b3631167028862be2a173976ca11",
+      "kind": "batch"
+    }
+  ],
+  "medianGasUsed": 805296,
+  "medianFeeUsd": 0.0275
+}

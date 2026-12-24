@@ -1,0 +1,256 @@
+{
+  "fetchedAt": "2026-12-24T18:32:55.610Z",
+  "source": "https://api.montramarkets.xyz",
+  "composites": {
+    "listed": 53,
+    "priced": 52,
+    "withPool": 26,
+    "byMontraCount": 4,
+    "totals": {
+      "heldUsd": 33568.43175976658,
+      "uniqueHolders": 32
+    },
+    "byMontraHeldUsd": 32863.29800649137,
+    "top": [
+      {
+        "symbol": "BEDROCK",
+        "heldUsd": 9086.020996506402,
+        "holders": 8,
+        "premiumBps": -15,
+        "depthHype": 13.59474925492568
+      },
+      {
+        "symbol": "ELON",
+        "heldUsd": 8541.100394476316,
+        "holders": 6,
+        "premiumBps": -52,
+        "depthHype": 27.760780919386164
+      },
+      {
+        "symbol": "MEGACAP",
+        "heldUsd": 7811.22782158581,
+        "holders": 6,
+        "premiumBps": -16,
+        "depthHype": 10.69279958218263
+      },
+      {
+        "symbol": "COMPUTE",
+        "heldUsd": 7424.948793922846,
+        "holders": 6,
+        "premiumBps": -19,
+        "depthHype": 8.771331997839395
+      },
+      {
+        "symbol": "AGRES",
+        "heldUsd": 231.57520299340356,
+        "holders": 1,
+        "premiumBps": null,
+        "depthHype": null
+      },
+      {
+        "symbol": "AI",
+        "heldUsd": 177.67509292841694,
+        "holders": 1,
+        "premiumBps": null,
+        "depthHype": 0
+      }
+    ]
+  },
+  "launchpadQuotes": {
+    "totalListed": 54,
+    "compositesListed": [
+      {
+        "symbol": "ELON",
+        "address": "0x6b248cc3b33f9ca98bfe64fa2f46e18379c0caa4",
+        "recommended": true,
+        "enabled": true,
+        "trusted": true,
+        "usd": 10.469844439136347,
+        "notes": [
+          "composite"
+        ]
+      },
+      {
+        "symbol": "BEDROCK",
+        "address": "0x78688be7f30a2c57614ea3ac62ad48bcc8c69806",
+        "recommended": true,
+        "enabled": true,
+        "trusted": false,
+        "usd": 10.278593508442011,
+        "notes": [
+          "composite"
+        ]
+      },
+      {
+        "symbol": "COMPUTE",
+        "address": "0x78dcc3cd151357faf207bdc126bef46ef5d01df1",
+        "recommended": true,
+        "enabled": true,
+        "trusted": true,
+        "usd": 51.8484797895259,
+        "notes": [
+          "composite"
+        ]
+      },
+      {
+        "symbol": "MEGACAP",
+        "address": "0xc76051ec06d24f434d8cca2929c90af32fee3a66",
+        "recommended": true,
+        "enabled": true,
+        "trusted": true,
+        "usd": 9.992359717980733,
+        "notes": [
+          "composite"
+        ]
+      },
+      {
+        "symbol": "AIB",
+        "address": "0xbc1f4daabab87ceee6f9c96eefcd8134bdda9583",
+        "recommended": false,
+        "enabled": true,
+        "trusted": false,
+        "usd": 109.26405181618611,
+        "notes": [
+          "composite"
+        ]
+      },
+      {
+        "symbol": "Montq",
+        "address": "0xc445bd967aa6a9223a72039fb4de8b45bd35b091",
+        "recommended": false,
+        "enabled": true,
+        "trusted": false,
+        "usd": 9.688813184368023,
+        "notes": [
+          "composite"
+        ]
+      },
+      {
+        "symbol": "HOPE",
+        "address": "0x3682cd0953f5447b0d130e647efff6159118985f",
+        "recommended": false,
+        "enabled": true,
+        "trusted": false,
+        "usd": 4.289660042605929,
+        "notes": [
+          "composite"
+        ]
+      },
+      {
+        "symbol": "MM",
+        "address": "0x5a4e29bffc1475b61cde0034181edbfde1983ddd",
+        "recommended": false,
+        "enabled": true,
+        "trusted": false,
+        "usd": 125.06505833518001,
+        "notes": [
+          "composite"
+        ]
+      },
+      {
+        "symbol": "AI",
+        "address": "0x5d37c1a8ece18045eff2ac8ea1ad6d14a3ec812d",
+        "recommended": false,
+        "enabled": true,
+        "trusted": false,
+        "usd": 49.99792063278541,
+        "notes": [
+          "composite"
+        ]
+      }
+    ]
+  },
+  "quotedLaunches": {
+    "total": 9,
+    "withAny24hVolume": 0,
+    "withHolders": 4,
+    "byQuote": {
+      "BEDROCK": {
+        "address": "0x78688be7f30a2c57614ea3ac62ad48bcc8c69806",
+        "count": 1,
+        "tokens": [
+          {
+            "symbol": "ROCK",
+            "name": "ROCK",
+            "launchedAt": 1797049087000,
+            "holders": 0,
+            "volume24hUsd": 0
+          }
+        ]
+      },
+      "ELON": {
+        "address": "0x6b248cc3b33f9ca98bfe64fa2f46e18379c0caa4",
+        "count": 4,
+        "tokens": [
+          {
+            "symbol": "ELON",
+            "name": "Elon Coin",
+            "launchedAt": 1797183601000,
+            "holders": 1,
+            "volume24hUsd": 0
+          },
+          {
+            "symbol": "ELON",
+            "name": "Elon Coin",
+            "launchedAt": 1797183457000,
+            "holders": 1,
+            "volume24hUsd": 0
+          },
+          {
+            "symbol": "ELON",
+            "name": "Elon Musk",
+            "launchedAt": 1797187434000,
+            "holders": 0,
+            "volume24hUsd": 0
+          },
+          {
+            "symbol": "MUSK",
+            "name": "Musk 2028",
+            "launchedAt": 1797186664000,
+            "holders": 0,
+            "volume24hUsd": 0
+          }
+        ]
+      },
+      "MEGACAP": {
+        "address": "0xc76051ec06d24f434d8cca2929c90af32fee3a66",
+        "count": 0,
+        "tokens": []
+      },
+      "COMPUTE": {
+        "address": "0x78dcc3cd151357faf207bdc126bef46ef5d01df1",
+        "count": 4,
+        "tokens": [
+          {
+            "symbol": "OPENORACLE",
+            "name": "openOracle",
+            "launchedAt": 1797121187000,
+            "holders": 1,
+            "volume24hUsd": 0
+          },
+          {
+            "symbol": "PERPPILOT",
+            "name": "PerpPilot",
+            "launchedAt": 1797120692000,
+            "holders": 1,
+            "volume24hUsd": 0
+          },
+          {
+            "symbol": "QI",
+            "name": "Quantum inu",
+            "launchedAt": 1797186835000,
+            "holders": 0,
+            "volume24hUsd": 0
+          },
+          {
+            "symbol": "METACOMP",
+            "name": "MetaComp",
+            "launchedAt": 1797161655000,
+            "holders": 0,
+            "volume24hUsd": 0
+          }
+        ]
+      }
+    }
+  }
+}

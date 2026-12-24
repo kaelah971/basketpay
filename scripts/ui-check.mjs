@@ -24,7 +24,9 @@ async function newPage(viewport) {
 // -------- desktop --------
 const page = await newPage({ width: 1440, height: 960 });
 await page.goto(BASE + "/", { waitUntil: "networkidle", timeout: 60000 });
-await page.waitForTimeout(1500);
+await page.waitForSelector(".q-v:not(.dim)", { timeout: 30000 }).catch(() => {});
+await page.waitForFunction(() => !/…/.test(document.querySelector(".quote-card")?.innerText || ""), null, { timeout: 30000 }).catch(() => {});
+await page.waitForTimeout(600);
 const heroText = await page.locator("h1").innerText();
 log("hero:", heroText.replace(/\n/g, " "));
 const qText = await page.locator(".quote-card").innerText();
@@ -74,6 +76,23 @@ await page.goto(BASE + "/#/pay/garbage", { waitUntil: "networkidle" });
 await page.waitForTimeout(500);
 const invalidText = await page.locator("body").innerText();
 log("invalid link handled:", /not valid/i.test(invalidText));
+
+// -------- sample invoice (demo mode: no pay buttons) --------
+const samplePayload = { v: 1, c: "0xc76051ec06d24f434d8cca2929c90af32fee3a66", s: "10021038000000000000", y: "MEGACAP", m: "Logo design — December 2026 (sample invoice)", t: "0x000000000000000000000000000000000000dEaD", u: 100, d: 1, ts: 1798137600000 };
+const sampleB64 = Buffer.from(JSON.stringify(samplePayload), "utf8").toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+await page.goto(BASE + "/#/pay/" + sampleB64, { waitUntil: "networkidle" });
+await page.waitForSelector(".pay-quote", { timeout: 40000 });
+await page.waitForFunction(() => /10\.021038/.test(document.querySelector(".pay-card")?.innerText || ""), null, { timeout: 30000 }).catch(() => {});
+await page.waitForTimeout(600);
+const sampleText = await page.locator(".pay-card").innerText();
+log("sample invoice panel:", sampleText.replace(/\n/g, " | ").slice(0, 260));
+if (!/sample invoice/i.test(sampleText)) issues.push("sample invoice missing demo note");
+if (/Connect wallet to pay/i.test(sampleText)) issues.push("sample invoice still shows the pay button");
+const sampleInvoice = await page.locator(".invoice").innerText();
+if (!/10\.021038\s+MEGACAP/i.test(sampleInvoice)) issues.push("sample invoice amount missing or changed");
+if (!/Recipient receives[\s\S]*10\.021038\s+MEGACAP/i.test(sampleInvoice)) issues.push("sample invoice recipient line missing");
+if (/Re-quoting/.test(sampleText)) issues.push("sample invoice quote still loading");
+await page.screenshot({ path: path.join(outDir, "pay-sample.png"), fullPage: true });
 
 // -------- mobile home + pay --------
 const m = await newPage({ width: 390, height: 844 });

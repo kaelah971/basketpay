@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { encodeFunctionData, parseAbi } from "viem";
 import {
   apiJson, decodePayload, isAddress, ZERO, sharesDisplay, usd, hype, costBps, shortAddr,
+  SAMPLE_INVOICE,
   connectWallet, getEth, sendEthTx, waitForReceipt, walletError, explorerTx, explorerAddr,
   COMPOSITES_URL, REPO_URL,
 } from "../lib.js";
@@ -136,6 +137,7 @@ export default function Pay({ payload }) {
   const flagship = FLAGSHIPS.find((f) => f.address.toLowerCase() === inv.c.toLowerCase());
   const busy = payState === "sending" || payState === "confirming";
   const gift = !!inv.g;
+  const demo = !!inv.d;
   const created = inv.ts ? new Date(inv.ts).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
   const verifyCurl = `curl -s "${typeof window !== "undefined" ? window.location.origin : ""}/api/quote?composite=${inv.c}&shares=${exactShares(inv.s)}&to=${inv.t}"`;
 
@@ -148,8 +150,8 @@ export default function Pay({ payload }) {
           <div className={`invoice ${gift ? "invoice-gift" : ""}`}>
             {gift && <div className="gift-ribbon">🎁 A GIFT FOR YOU</div>}
             <div className="inv-head">
-              <span className="inv-kicker">{gift ? "GIFT RECEIPT" : "INVOICE"}</span>
-              <span className="inv-status">UNPAID</span>
+              <span className="inv-kicker">{gift ? "GIFT RECEIPT" : demo ? "SAMPLE INVOICE" : "INVOICE"}</span>
+              <span className="inv-status">{demo ? "SAMPLE" : "UNPAID"}</span>
             </div>
             <p className="inv-memo">{inv.m || (gift ? "A holiday gift" : "Payment")}</p>
             {gift && <p className="gift-msg">“{inv.g}”</p>}
@@ -252,7 +254,12 @@ export default function Pay({ payload }) {
                 </div>
 
                 {/* ---------- wallet / buttons ---------- */}
-                {!account ? (
+                {demo ? (
+                  <div className="demo-box">
+                    <b>This is a sample invoice.</b> The quote above is real and live; payments are disabled on the sample.
+                    {" "}<a href="#/new">Create your own payment link in 20 seconds →</a>
+                  </div>
+                ) : !account ? (
                   <>
                     <button type="button" className="btn btn-ink btn-lg btn-block" onClick={connect} disabled={connecting}>
                       {connecting ? "Connecting…" : "Connect wallet to pay"}

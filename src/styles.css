@@ -94,6 +94,10 @@ main { flex: 1; }
 .lead strong { color: var(--ink); font-weight: 600; }
 .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 30px 0 26px; }
 .hero-points { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-size: 14px; color: var(--ink-2); }
+.sample-link { display: inline-block; margin: -12px 0 20px; font-size: 13px; color: var(--pine); text-decoration: underline; text-underline-offset: 2px; }
+.demo-box { background: #f7efdc; border: 1px solid var(--gold); color: var(--ink-2); border-radius: 13px; padding: 14px 16px; font-size: 14px; line-height: 1.55; }
+.demo-box b { color: var(--ink); }
+.demo-box a { color: var(--pine); font-weight: 600; text-underline-offset: 2px; }
 .hero-points li { padding-left: 24px; position: relative; }
 .hero-points li::before { content: "✓"; position: absolute; left: 0; top: 0; color: var(--pine); font-weight: 700; }
 .hero-points b { color: var(--ink); }

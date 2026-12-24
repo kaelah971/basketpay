@@ -1,30 +1,36 @@
-# Sponsor Stack Audit — Montra Holidays 2026
+# Sponsor Stack Audit — Montra Composites (Montra Holidays 2026)
 
-- Sponsor(s):
-- Newly launched primitives:
-- Docs / SDK / changelog links:
+- **Sponsor:** Montra (launchpad on Elysium; Composites; mYIELD; Montra Holidays).
+- **Newest primitives (live):** Montra **Composites** — immutable ERC-20 basket tokens with in-kind `mint` / `redeem` / `harvest`, a `CompositeFactory` + registry, and **`CompositeZapV3`** (`zapIn` / `zapOut`, cross-venue routing from native HYPE). Montra's public read-only API for composites and launch quotes.
+- **Docs read:** `composites.montramarkets.xyz/docs` (overview, markets, arbitrage, use, security, build, mechanics, integrate, contracts, api, pricing, launch-quotes, addresses, faq, uses, pairing, lending, themes, vaults, precompiles); `montramarkets.xyz/docs` (overview, launching, quotes, rpc, api, elysiym, myield); live API `api.montramarkets.xyz/api/composites*`, `/api/quotes`, `/api/tokens`.
 
 ## Primitive audit
 
 | Primitive | What it unlocks | What is missing, manual, broken or undocumented | How BasketPay makes it load-bearing | Counterfactual: remove it, what breaks? | Evidence or usage link |
 | --- | --- | --- | --- | --- | --- |
-| | | | | | |
-| | | | | | |
-| | | | | | |
+| Composite ERC-20 (`Composite`, `mint`, `redeem`, `previewMint`, `assets`, `claimMask`) | One token = fixed basket of 1–16 tokens; redeemable in kind; no admin, no fee, no pause; anyone can create. | Docs: no standard "payment" or invoice pattern; no way for a payer to send a payee a basket without first holding it; `redeem` needs each token's approve-free handling by the payee (site does it). | The payee holds the composite shares; `assets()` and `previewMint()` drive the quote and the leg table; the payee redeems on Montra's site. | Without composites there is no basket token to mint, hold or redeem; "get paid in a basket" has no object. | `lib/montra.js`, receipts `evidence/receipts/quotes/*.json`; every quote lists the composite's assets. |
+| `CompositeZapV3.zapIn(Buy)` with `to` recipient | Turns native HYPE into exact shares of a composite in one call, buying each leg along a route; `to` can be **any address**, so a payer can mint straight to a payee. | Querying a price requires `eth_call` with a **state override for the payer's balance**; docs warn Elysium's own quick RPC does not serve overrides and the site uses the public RPC; `eth_estimateGas` with an override failed in our env; path selection is "the integrator's job"; bounds and deadline must be supplied by the caller. | The core mechanism: one HYPE payment → shares delivered directly to the payee's wallet, with per-asset bounds, deadline and the zap's own quote. | Removing the zap leaves the payer holding HYPE and the payee holding nothing; BasketPay cannot settle. | `lib/montra.js:quotePayment`, `api/quote.js`, receipts show `tx.to = 0x8D92…0490`, `spent[]`, `maxSpend[]`, `value = sum(maxSpend)`. |
+| `CompositeZapV3.zapOut` | One-call sale of shares back to HYPE (redeem + sell each leg). | Not used by BasketPay's flow; offered implicitly by linking payees to Montra's own composites site. | Not load-bearing for us (listed for completeness). | — | Docs `/docs/integrate`; site. |
+| `CompositeFactory.isComposite` + registry | Vouches for a composite address's code; separates real composites from clones/lookalikes. | Names/symbols are not unique; `house` lookalikes exist (e.g. `Mm`, `MONKIE`). | Quote engine checks `isComposite` for every quote; old/other factories and lookalike names are refused before any quote. | Without it BasketPay could route money to a fake address or show a lookalike as a real basket. | `lib/montra.js` (`factoryAbi.isComposite`), adversarial tests. |
+| Montra public API `/api/composites`, `/api/composites/{address}`, `/api/quotes`, `/api/tokens?quote=` | Lists composites, leg prices and `value.usd`/`hypeUsd`, route hints (`recipe[].route.hops`), `inKindOnly`, holders, pool stats; launch-quote list. | Holdings are the last event's (gifts/harvests lag until the next mint/redeem); route hints are hints ("prove it on chain before use"); docs for composites as launch quotes disagree with the live `/api/quotes` (see Gaps). | Route hints seed `zapIn` paths (proved by the zap simulation), leg USD prices compute NAV and cost in bps, `hypeUsd` converts spend, composite list powers the create form. | Without the API the engine would have to index 50+ legs and routes itself; quotes would fail closed. | `evidence/receipts/quotes-summary.json` (each receipt stores its API fingerprint), `runId`, per-case `apiFingerprint`. |
+| Elysium chain 99901 + registry (`0xF1E2…2aa7`), WHYPE | Cheap fast settlement, native HYPE gas, one address book for factory/zap. | Elysium is new; operators may pause/reset it; docs list phishing bridges. | Chain where every quote is simulated and where the wallet sends its one transaction. | No venue for the call. | RPC `https://rpc.elysium.kinetiq.xyz`; receipts carry `asOfBlock`. |
+| Elysium precompiles | Planned HyperCore reads/orders (docs `/docs/precompiles`). | Not live / not used. | Not used; form answer: **No**. | — | — |
 
 ## Gaps and issues found
 
-| Date | Product / doc / code | Issue | Evidence | Status (reported / PR / fixed / unanswered) |
+| Date | Product / doc / code | Issue | Evidence | Status |
 | --- | --- | --- | --- | --- |
-| | | | | |
+| 24 Dec 2026 | Composites docs `/docs/launch-quotes` and `/docs/faq` vs live Montra API | Docs say no composite is listed as a launch quote "today", but `/api/quotes` lists **ELON, BEDROCK, COMPUTE, MEGACAP** as `recommended: true` (and 5 other composites as non-recommended), and 9 tokens have already been launched quoted in BEDROCK/ELON/COMPUTE (all $0 24h volume). | `evidence/receipts/ecosystem-snapshot.json` (`launchpadQuotes.compositesListed`, `quotedLaunches`) | Recorded here and in README. Not filed with Montra (no public docs issue tracker found in recon). |
+| 24 Dec 2026 | Public Elysium RPC `rpc.elysium.kinetiq.xyz` | `eth_estimateGas` with a balance state override errors; receipts store `gasEstimate: null`. The docs note the public RPC "serves state overrides" for `eth_call`, not estimateGas. | `evidence/receipts/quotes/*.json` → `gasEstimate: null`; `DEVLOG.md` 18:45 UTC | Known limit; gas excluded from headline; wallet estimates at send. |
+| 24 Dec 2026 | API `inKindOnly` vs actual sweep | Composites marked zap-reachable can still revert in `zapIn` when they carry reward legs (`claimMask != 0`): SACK, two `4` composites, Runner, QOQ etc. reverted in the sweep. | `evidence/receipts/sweep-summary.json`, per-case `.ERROR.json` | Being root-caused in DEVLOG. The create form currently lists all `!inKindOnly` priced composites (including these); a quote error is shown before any wallet action. |
 
 ## Sponsor contribution plan
 
-- Bug reports / issues to file:
-- Pull requests / docs fixes to send:
-- Maintainer contacts / communities:
-- Post-hackathon follow-up:
+- **Report the docs/live discrepancy** to the Montra team (via the competition Telegram or X) with the API snapshot: docs say composites aren't listed as launch quotes, live API says four are recommended and nine tokens used them.
+- **Share the sweep finding** (reward-leg composites / route hints) with receipts so the API's `inKindOnly` flag can better reflect practical reachability.
+- **Open-source the quote engine** (`lib/montra.js`) as a tiny reference for "how to build the exact `zapIn` call for an invoice" — any wallet, bot or shop can reuse it. MIT licence.
+- **Post-hackathon:** keep the live site and receipts up; add real-wallet tests and a gas measurement; send the docs fix or PR if a docs repo is public.
 
 ## Why only this sponsor
 
-<One paragraph for the README and launch post: name the primitive, what it enables that nothing else does here, and what would stop working without it.>
+A composite is the only object here that can be **held as one token and redeemed for a whole basket**, and `CompositeZapV3` is the only contract that lets a third party pay native HYPE and mint that basket **directly to someone else's wallet** with bounds and a deadline. BasketPay is nothing but that mechanism pointed at a payment: no composite, no basket invoice; no zap `to` recipient, no paying someone in a basket; no registry/factory, no way to know the basket is real. A normal token transfer could not create the basket for the payer, and a normal swap router could not deliver a diversified, redeemable basket in one signature.
