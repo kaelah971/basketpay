@@ -125,7 +125,7 @@ export default function App() {
           <div className="footer-top">
             <div className="footer-brand">
               <Logo small />
-              <p>Get paid in a whole basket.<br />An entry for the Montra Holidays <strong>Composites</strong> track, 24–25 Dec 2026.</p>
+              <p>Get paid in a whole basket.<br />An entry for the Montra Holidays <strong>Composites</strong> track (ends 1 Jan 2027).</p>
             </div>
             <div className="footer-cols">
               <div>

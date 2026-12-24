@@ -6,30 +6,36 @@ import {
   COMPOSITES_URL, REPO_URL, FLAGSHIPS, exactSharesStr,
 } from "../lib.js";
 import { Link } from "../App.jsx";
+import QrCode from "../components/QrCode.jsx";
+import { downloadReceiptPng } from "../receipt.js";
 
 const transferAbi = parseAbi(["function transfer(address to, uint256 amount) returns (bool)"]);
 
 // Explicit checkout state machine:
 // idle -> requoting -> signing -> confirming -> paid | reverted | timed_out
-// Any pre-broadcast rejection returns cleanly to idle with error and no stale tx hash.
-const INITIAL_TX = { phase: "idle", kind: "", hash: "", error: "" };
+// Or idle -> paid directly via zero-DB on-chain Transfer log verification (/api/status).
+const INITIAL_TX = { phase: "idle", kind: "", hash: "", error: "", paidAt: null, verifiedFromLogs: false };
 
 function txReducer(state, action) {
   switch (action.type) {
     case "START_REQUOTE":
-      return { phase: "requoting", kind: action.kind, hash: "", error: "" };
+      return { phase: "requoting", kind: action.kind, hash: "", error: "", paidAt: null, verifiedFromLogs: false };
     case "START_SIGN":
-      return { phase: "signing", kind: action.kind, hash: "", error: "" };
+      return { phase: "signing", kind: action.kind, hash: "", error: "", paidAt: null, verifiedFromLogs: false };
     case "BROADCAST":
-      return { phase: "confirming", kind: state.kind, hash: action.hash, error: "" };
+      return { phase: "confirming", kind: state.kind, hash: action.hash, error: "", paidAt: null, verifiedFromLogs: false };
     case "CONFIRMED":
-      return { phase: "paid", kind: state.kind, hash: state.hash, error: "" };
+      return { phase: "paid", kind: state.kind, hash: state.hash, error: "", paidAt: Date.now(), verifiedFromLogs: false };
+    case "VERIFIED_ON_CHAIN":
+      return { phase: "paid", kind: action.kind, hash: action.hash, error: "", paidAt: action.paidAt || null, verifiedFromLogs: true };
     case "REVERTED":
       return {
         phase: "reverted",
         kind: state.kind,
         hash: state.hash,
         error: "Transaction reverted on-chain. Nothing moved except gas.",
+        paidAt: null,
+        verifiedFromLogs: false,
       };
     case "TIMED_OUT":
       return {
@@ -37,9 +43,11 @@ function txReducer(state, action) {
         kind: state.kind,
         hash: state.hash,
         error: "Confirmation timed out after 90s. Check the explorer link before retrying so you do not pay twice.",
+        paidAt: null,
+        verifiedFromLogs: false,
       };
     case "FAIL_BEFORE_SEND":
-      return { phase: "idle", kind: "", hash: "", error: action.error };
+      return { phase: "idle", kind: "", hash: "", error: action.error, paidAt: null, verifiedFromLogs: false };
     case "CLEAR_ERROR":
       return state.phase === "idle" ? { ...state, error: "" } : state;
     case "RESET":
@@ -180,6 +188,35 @@ export default function Pay({ payload }) {
     return () => clearInterval(t);
   }, [fetchQuote, tx.phase]);
 
+  // Zero-DB on-chain payment detection: checks Elysium Transfer logs so any device sees PAID automatically.
+  useEffect(() => {
+    if (inv.error || inv.d || tx.phase !== "idle") return undefined;
+    let cancelled = false;
+    const ctrl = new AbortController();
+    const checkStatus = async () => {
+      try {
+        const qs = new URLSearchParams({ composite: inv.c, to: inv.t, sharesWei: inv.s });
+        if (inv.ts) qs.set("since", String(inv.ts));
+        const res = await apiJson(`/api/status?${qs.toString()}`, { signal: ctrl.signal });
+        if (!cancelled && mountedRef.current && res && res.paid && res.txHash) {
+          dispatch({
+            type: "VERIFIED_ON_CHAIN",
+            hash: res.txHash,
+            kind: res.method === "transfer" ? "shares" : "hype",
+            paidAt: res.paidAt,
+          });
+        }
+      } catch { /* best-effort status check; ignore network errors */ }
+    };
+    checkStatus();
+    const timer = setInterval(checkStatus, 25000);
+    return () => {
+      cancelled = true;
+      ctrl.abort();
+      clearInterval(timer);
+    };
+  }, [inv, tx.phase]);
+
   async function copyText(text, tag) {
     try {
       await navigator.clipboard.writeText(text);
@@ -303,7 +340,13 @@ export default function Pay({ payload }) {
   const gift = !!inv.g;
   const demo = !!inv.d;
   const created = inv.ts ? new Date(inv.ts).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
+  const fullUrl = typeof window !== "undefined" ? window.location.href : "";
+  const dappPath = typeof window !== "undefined" ? `${window.location.host}${window.location.pathname}${window.location.search}` : "";
+  const metamaskUrl = dappPath ? `https://metamask.app.link/dapp/${dappPath}` : "";
+  const coinbaseUrl = fullUrl ? `https://go.cb-w.com/dapp?cb_url=${encodeURIComponent(fullUrl)}` : "";
+  const hasInjectedWallet = typeof window !== "undefined" && !!window.ethereum;
   const verifyCurl = `curl -s "${typeof window !== "undefined" ? window.location.origin : ""}/api/quote?composite=${inv.c}&shares=${exactSharesStr(inv.s)}&to=${inv.t}"`;
+  const receiptSummary = `BasketPay Receipt | ${inv.m || "Payment"} | ${sharesDisplay(inv.s)} ${sym} to ${inv.t} | Elysium tx: ${tx.hash ? explorerTx(tx.hash) : "-"}`;
 
   const hypeBtnLabel = () => {
     if (tx.kind === "hype") {
@@ -537,6 +580,16 @@ export default function Pay({ payload }) {
                       >
                         {connecting ? "Connecting…" : "Connect wallet to pay"}
                       </button>
+                      {!hasInjectedWallet && metamaskUrl && (
+                        <div className="mobile-wallet-row">
+                          <a className="btn btn-soft btn-ios-secondary" href={metamaskUrl} target="_blank" rel="noreferrer">
+                            Open in MetaMask ↗
+                          </a>
+                          <a className="btn btn-soft btn-ios-secondary" href={coinbaseUrl} target="_blank" rel="noreferrer">
+                            Coinbase Wallet ↗
+                          </a>
+                        </div>
+                      )}
                       <p className="ios-caption center">
                         MetaMask, Rabby, Coinbase Wallet or any browser wallet. Auto-switches to Elysium (99901).
                       </p>
@@ -615,9 +668,41 @@ export default function Pay({ payload }) {
                   {tx.phase === "paid" && tx.hash && (
                     <>
                       <div className="tx-box ok" role="status">
-                        <span className="tx-k">Paid on-chain ✓</span>
+                        <span className="tx-k">
+                          {tx.verifiedFromLogs ? "Paid on-chain ✓ (verified from Elysium)" : "Paid on-chain ✓"}
+                        </span>
                         <a className="mono" href={explorerTx(tx.hash)} target="_blank" rel="noreferrer">{shortAddr(tx.hash)} ↗</a>
                         <p>{sharesDisplay(inv.s)} {sym} {tx.kind === "shares" ? "transferred" : "minted"} to {shortAddr(inv.t)}.</p>
+                        {tx.paidAt && (
+                          <span className="tx-time">
+                            {new Date(tx.paidAt).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" })} UTC
+                          </span>
+                        )}
+                      </div>
+                      <div className="receipt-actions">
+                        <button
+                          type="button"
+                          className="btn btn-soft btn-ios-secondary"
+                          onClick={() => downloadReceiptPng({
+                            memo: inv.m,
+                            shares: sharesDisplay(inv.s),
+                            symbol: sym,
+                            usdAmount: inv.u ? usd(inv.u) : "",
+                            payee: inv.t,
+                            txHash: tx.hash,
+                            method: tx.kind === "shares" ? "transfer" : "zap",
+                            paidAt: tx.paidAt,
+                          })}
+                        >
+                          Download Receipt (.png)
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-soft btn-ios-secondary"
+                          onClick={() => copyText(receiptSummary, "receipt")}
+                        >
+                          {copied === "receipt" ? "Copied ✓" : "Copy Summary"}
+                        </button>
                       </div>
                       <Link className="btn btn-dark btn-ios-primary btn-block" to="/new">
                         Make your own payment link →
@@ -627,6 +712,26 @@ export default function Pay({ payload }) {
                 </>
               )}
             </div>
+
+            {!isPaid && fullUrl && (
+              <details className="ios-disclosure ios-verify-card">
+                <summary>Pay from mobile (QR &amp; wallet links)</summary>
+                <div className="qr-stage compact">
+                  <div className="qr-frame">
+                    <QrCode value={fullUrl} size={148} label="Invoice QR code" />
+                  </div>
+                  <span className="qr-cap">Scan with your phone camera or open directly in a mobile wallet</span>
+                  <div className="mobile-wallet-row">
+                    <a className="btn btn-soft btn-ios-secondary" href={metamaskUrl} target="_blank" rel="noreferrer">
+                      Open in MetaMask ↗
+                    </a>
+                    <a className="btn btn-soft btn-ios-secondary" href={coinbaseUrl} target="_blank" rel="noreferrer">
+                      Coinbase Wallet ↗
+                    </a>
+                  </div>
+                </div>
+              </details>
+            )}
 
             <details className="ios-disclosure ios-verify-card">
               <summary>Verify this quote yourself</summary>

@@ -4,7 +4,7 @@
 
 [Live app](https://basketpay.vercel.app/) · [Sample invoice (payments disabled, no wallet needed)](https://basketpay.vercel.app/demo) · [Verify in 60 seconds](#verify-in-60-seconds-no-account-no-keys) · [Code](https://github.com/kaelah971/basketpay)
 
-Built for **Montra Holidays 2026 — Composites track** (judged by the Montra team: "the most interesting real use of composites"; deadline 25 Dec 2026, 00:00 UTC) by a solo builder. Independent entry, not affiliated with or endorsed by Montra. MIT licence.
+Built for **Montra Holidays 2026 — Composites track** (judged by the Montra team: "the most interesting real use of composites"; extended deadline Fri 1 Jan 2027, 00:00 UTC) by a solo builder. Independent entry, not affiliated with or endorsed by Montra. MIT licence.
 
 ![BasketPay home](docs/screens/home-hero.png)
 

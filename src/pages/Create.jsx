@@ -4,6 +4,7 @@ import {
   sharesDisplay, shortAddr, usd, usdToSharesWei, costBps, hype, encodePayload, ZERO,
 } from "../lib.js";
 import { Link } from "../App.jsx";
+import QrCode from "../components/QrCode.jsx";
 
 export default function Create({ query }) {
   const [list, setList] = useState(null);
@@ -120,6 +121,17 @@ export default function Create({ query }) {
     if (!made) return;
     try { await navigator.clipboard.writeText(made.link); setCopied(true); setTimeout(() => setCopied(false), 1800); }
     catch { setErr("Copy failed. Select the link text and copy it manually."); }
+  }
+
+  async function shareLink() {
+    if (!made || typeof navigator === "undefined" || !navigator.share) return;
+    try {
+      await navigator.share({
+        title: `BasketPay invoice (${usd(made.payload.u)})`,
+        text: `Pay ${sharesDisplay(made.sharesWei)} ${made.card.symbol} (${usd(made.payload.u)}) via BasketPay`,
+        url: made.link,
+      });
+    } catch { /* user cancelled share sheet */ }
   }
 
   const validPayee = isAddress(payee.trim()) && payee.trim().toLowerCase() !== ZERO;
@@ -389,6 +401,13 @@ export default function Create({ query }) {
                 mints directly to <code className="mono">{shortAddr(made.payload.t)}</code>.
               </p>
 
+              <div className="qr-stage">
+                <div className="qr-frame">
+                  <QrCode value={made.link} size={160} label="Scan to open payment link" />
+                </div>
+                <span className="qr-cap">Scan with a phone camera to open and pay</span>
+              </div>
+
               <div className="link-box">
                 <input readOnly value={made.link} onFocus={(e) => e.target.select()} aria-label="Payment link" />
                 <button type="button" className="btn btn-dark btn-pill" onClick={copy}>
@@ -400,6 +419,11 @@ export default function Create({ query }) {
                 <Link className="btn btn-dark btn-ios-primary" to={`/pay/${made.token}`}>
                   Open Payment Page →
                 </Link>
+                {typeof navigator !== "undefined" && typeof navigator.share === "function" && (
+                  <button type="button" className="btn btn-soft btn-ios-secondary" onClick={shareLink}>
+                    Share
+                  </button>
+                )}
                 <button
                   type="button"
                   className="btn btn-soft btn-ios-secondary"

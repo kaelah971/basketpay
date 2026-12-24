@@ -46,7 +46,7 @@ Because Montra publishes no scoring table, the criteria below are what "most int
 - [ ] Required X post? **Not required by the published rules** for the Composites track (the "What counts" rules and the 4-step entry form list none). Draft launch post in `LAUNCH.md` is optional reach.
 - [x] Demo video: not required by the form; a 75-second script is drafted in `LAUNCH.md` if the user wants to record one as an optional link.
 - [x] Multiple-submission rules: one entry here; same wallet can also place in Trade/Launch (not pursued; deadline too close).
-- [x] Deadline confirmed in UTC and local: Fri 25 Dec 00:00 UTC = 01:00 CET; submit by ~23:15 UTC with buffer.
+- [x] Deadline confirmed in UTC and local: extended by 1 week to Fri 1 Jan 2027, 00:00 UTC = 01:00 CET.
 - [x] Original work; third-party data attributed (Montra Public API, Elysium RPC); not affiliated with Montra (disclosed).
 
 ## Past scores and judge feedback
