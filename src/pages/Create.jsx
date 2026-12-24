@@ -26,6 +26,21 @@ export default function Create({ query }) {
   const [copied, setCopied] = useState(false);
   const [preview, setPreview] = useState(null);
   const [pvLoading, setPvLoading] = useState(false);
+  const [pvErr, setPvErr] = useState("");
+
+  const queryKey = query.toString();
+  useEffect(() => {
+    const b = (query.get("b") || "").toUpperCase();
+    if (b) {
+      const f = FLAGSHIPS.find((x) => x.symbol === b);
+      if (f) setBasket(f.address);
+    }
+    const rawUsd = query.get("usd");
+    if (rawUsd != null) {
+      const n = Number(rawUsd);
+      if (n > 0 && n <= 100000) setAmount(n);
+    }
+  }, [queryKey]);
 
   useEffect(() => {
     let live = true;
@@ -44,23 +59,33 @@ export default function Create({ query }) {
     [list]
   );
 
+  const amountValid = Number(amount) > 0 && Number(amount) <= 100000;
   const sharesWei = useMemo(() => {
-    if (!card || !card.valueUsd || !(Number(amount) > 0)) return null;
+    if (!card || !card.valueUsd || !amountValid) return null;
     try { return usdToSharesWei(amount, card.valueUsd); } catch { return null; }
-  }, [card, amount]);
+  }, [card, amount, amountValid]);
 
   useEffect(() => {
-    if (!sharesWei) { setPreview(null); return; }
-    let cancelled = false;
+    if (!sharesWei) { setPreview(null); setPvErr(""); setPvLoading(false); return; }
+    const ctrl = new AbortController();
     setPvLoading(true);
+    setPvErr("");
     const t = setTimeout(async () => {
       try {
-        const q = await apiJson(`/api/quote?composite=${basket}&shares=${sharesDisplay(sharesWei)}`);
-        if (!cancelled) setPreview(q);
-      } catch { if (!cancelled) setPreview(null); }
-      finally { if (!cancelled) setPvLoading(false); }
+        const q = await apiJson(
+          `/api/quote?composite=${basket}&shares=${sharesDisplay(sharesWei)}`,
+          { signal: ctrl.signal }
+        );
+        if (!ctrl.signal.aborted) { setPreview(q); setPvErr(""); }
+      } catch (e) {
+        if (ctrl.signal.aborted) return;
+        setPreview(null);
+        setPvErr(e.message || "Could not simulate quote");
+      } finally {
+        if (!ctrl.signal.aborted) setPvLoading(false);
+      }
     }, 250);
-    return () => { cancelled = true; clearTimeout(t); };
+    return () => { clearTimeout(t); ctrl.abort(); };
   }, [basket, sharesWei]);
 
   function pickBasket(addr) {
@@ -314,7 +339,7 @@ export default function Create({ query }) {
                   <div className="ios-kv">
                     <span>Client pays right now</span>
                     <b>
-                      {preview ? `${hype(preview.spentHype)} HYPE` : "…"}
+                      {preview ? `${hype(preview.spentHype)} HYPE` : (!amountValid ? "Enter $1 to $100,000" : pvErr ? "Unavailable" : "…")}
                       {preview && <small> ({usd(preview.spendUsd)})</small>}
                     </b>
                   </div>
@@ -334,6 +359,7 @@ export default function Create({ query }) {
                     <b className="truncate">{memo || "Payment"}</b>
                   </div>
                 </div>
+                {pvErr && <p className="ios-err-inline">Preview quote failed: {pvErr}</p>}
               </div>
 
               <div className="ios-info-group">

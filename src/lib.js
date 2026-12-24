@@ -156,17 +156,26 @@ export function decodePayload(str) {
   } catch { return null; }
 }
 
-export async function apiJson(path) {
-  const r = await fetch(path);
+export async function apiJson(path, opts = {}) {
+  const r = await fetch(path, opts);
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error || `Request failed (${r.status})`);
   return j;
 }
 
-let compositesPromise = null;
-export function loadComposites() {
-  if (!compositesPromise) compositesPromise = apiJson("/api/composites").catch((e) => { compositesPromise = null; throw e; });
-  return compositesPromise;
+const COMPOSITES_TTL_MS = 60_000;
+let compositesCache = null; // { promise, fetchedAt }
+export function loadComposites({ force = false } = {}) {
+  const now = Date.now();
+  if (!force && compositesCache && now - compositesCache.fetchedAt < COMPOSITES_TTL_MS) {
+    return compositesCache.promise;
+  }
+  const promise = apiJson("/api/composites").catch((e) => {
+    if (compositesCache && compositesCache.promise === promise) compositesCache = null;
+    throw e;
+  });
+  compositesCache = { promise, fetchedAt: now };
+  return promise;
 }
 export function loadComposite(address) {
   return loadComposites().then((d) => (d.composites || []).find((c) => c.address.toLowerCase() === address.toLowerCase()) || null);
@@ -223,20 +232,35 @@ export async function sendEthTx(eth, from, tx) {
   return hash;
 }
 
-export async function waitForReceipt(hash, timeoutMs = 90000) {
+export async function waitForReceipt(hash, opts = {}) {
+  const timeoutMs = typeof opts === "number" ? opts : (opts.timeoutMs ?? 90000);
+  const signal = typeof opts === "object" && opts ? opts.signal : undefined;
   const start = Date.now();
   while (Date.now() - start < timeoutMs) {
+    if (signal && signal.aborted) return { status: "aborted", receipt: null };
     try {
       const r = await fetch(RPC_URL, {
-        method: "POST", headers: { "content-type": "application/json" },
+        method: "POST",
+        headers: { "content-type": "application/json" },
         body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_getTransactionReceipt", params: [hash] }),
+        signal,
       });
-      const j = await r.json();
-      if (j.result) return j.result;
-    } catch { /* retry */ }
-    await new Promise((r) => setTimeout(r, 2000));
+      if (r.ok) {
+        const j = await r.json().catch(() => ({}));
+        if (j && j.result) {
+          return { status: j.result.status === "0x1" ? "confirmed" : "reverted", receipt: j.result };
+        }
+      }
+    } catch (e) {
+      if (signal && signal.aborted) return { status: "aborted", receipt: null };
+      /* transient RPC error: retry until timeout */
+    }
+    await new Promise((resolve) => {
+      const t = setTimeout(resolve, 2000);
+      if (signal) signal.addEventListener("abort", () => { clearTimeout(t); resolve(); }, { once: true });
+    });
   }
-  throw new Error("Timed out waiting for the transaction receipt. It may still land. Check the explorer link.");
+  return { status: "timed_out", receipt: null };
 }
 
 export function walletError(e) {

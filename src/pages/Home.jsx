@@ -53,9 +53,18 @@ export default function Home() {
   const [err, setErr] = useState("");
   const reqRef = useRef(0);
 
+  const loadList = (force = false) => {
+    setListErr(false);
+    loadComposites({ force })
+      .then((d) => setList(d.composites))
+      .catch(() => setListErr(true));
+  };
+
   useEffect(() => {
     let live = true;
-    loadComposites().then((d) => { if (live) setList(d.composites); }).catch(() => { if (live) setListErr(true); });
+    loadComposites()
+      .then((d) => { if (live) setList(d.composites); })
+      .catch(() => { if (live) setListErr(true); });
     return () => { live = false; };
   }, []);
 
@@ -65,30 +74,52 @@ export default function Home() {
 
   const [debounced, setDebounced] = useState(amount);
   useEffect(() => {
-    const t = setTimeout(() => setDebounced(amount), 380);
+    const t = setTimeout(() => setDebounced(amount), 300);
     return () => clearTimeout(t);
   }, [amount]);
 
+  const usdNum = Number(debounced);
+  const amountInvalid = debounced === "" || !Number.isFinite(usdNum) || usdNum <= 0 || usdNum > 100000;
+
   useEffect(() => {
     if (!shareValue) return;
-    const usdNum = Number(debounced);
-    if (!(usdNum > 0) || usdNum > 100000) { setQuote(null); setErr(""); return; }
+    if (amountInvalid) {
+      reqRef.current += 1;
+      setQuote(null);
+      setErr("");
+      setLoading(false);
+      return;
+    }
     let sharesWei;
-    try { sharesWei = usdToSharesWei(usdNum, shareValue); } catch { setQuote(null); return; }
+    try { sharesWei = usdToSharesWei(usdNum, shareValue); } catch {
+      reqRef.current += 1;
+      setQuote(null);
+      setErr("Amount is too small for this basket.");
+      setLoading(false);
+      return;
+    }
+    const ctrl = new AbortController();
     const id = ++reqRef.current;
-    setLoading(true); setErr("");
-    const t = setTimeout(async () => {
+    setLoading(true);
+    setErr("");
+    (async () => {
       try {
-        const q = await apiJson(`/api/quote?composite=${flagship.address}&shares=${sharesDisplay(sharesWei)}`);
-        if (reqRef.current === id) { setQuote(q); setErr(""); }
+        const q = await apiJson(
+          `/api/quote?composite=${flagship.address}&shares=${sharesDisplay(sharesWei)}`,
+          { signal: ctrl.signal }
+        );
+        if (!ctrl.signal.aborted && reqRef.current === id) { setQuote(q); setErr(""); }
       } catch (e) {
+        if (ctrl.signal.aborted) return;
         if (reqRef.current === id) { setQuote(null); setErr(e.message || "Quote failed"); }
       } finally {
-        if (reqRef.current === id) setLoading(false);
+        if (!ctrl.signal.aborted && reqRef.current === id) setLoading(false);
       }
-    }, 60);
-    return () => clearTimeout(t);
-  }, [debounced, shareValue, flagship.address]);
+    })();
+    return () => ctrl.abort();
+  }, [debounced, amountInvalid, usdNum, shareValue, flagship.address]);
+
+  const activeQuote = quote && quote.composite?.address?.toLowerCase() === flagship.address.toLowerCase() ? quote : null;
 
   const otherCount = useMemo(
     () => (list || []).filter((c) => !c.byMontra && c.valueUsd && c.trusted && !c.inKindOnly && c.heldUsd >= 100).length,
@@ -408,37 +439,47 @@ export default function Home() {
 
             <div className="quote-card">
               {!shareValue && !listErr && <p className="muted">Reading the basket from the chain…</p>}
-              {listErr && <p className="err">Could not reach the Montra API. Try refreshing.</p>}
-              {shareValue && !err && (
+              {listErr && (
+                <div className="q-invalid">
+                  <p className="err">Could not reach the Montra API.</p>
+                  <button type="button" className="btn btn-soft btn-pill" onClick={() => loadList(true)}>Retry</button>
+                </div>
+              )}
+              {shareValue && amountInvalid && (
+                <div className="q-invalid">
+                  <p className="muted">Enter an invoice amount between <b>$1</b> and <b>$100,000</b> to simulate a live quote.</p>
+                </div>
+              )}
+              {shareValue && !amountInvalid && !err && (
                 <>
                   <div className="q-block">
                     <span className="q-k">Payer sends</span>
-                    <span className={`q-v ${loading ? "dim" : ""}`}>{quote ? `${hype(quote.spentHype)} HYPE` : "…"}</span>
-                    <span className="q-sub">{quote ? `≈ ${usd(quote.spendUsd)} · wallet cap ${hype(quote.maxHype)} HYPE` : "Simulating route…"}</span>
+                    <span className={`q-v ${loading || !activeQuote ? "dim" : ""}`}>{activeQuote ? `${hype(activeQuote.spentHype)} HYPE` : "…"}</span>
+                    <span className="q-sub">{activeQuote ? `≈ ${usd(activeQuote.spendUsd)} · wallet cap ${hype(activeQuote.maxHype)} HYPE` : `Simulating ${symbol} route…`}</span>
                   </div>
 
                   <div className="q-divider"><span>↓</span></div>
 
                   <div className="q-block">
                     <span className="q-k">You receive</span>
-                    <span className={`q-v2 ${loading ? "dim" : ""}`}>{quote ? `${sharesDisplay(quote.sharesWei)} ${quote.composite.symbol}` : "…"}</span>
-                    <span className="q-sub">{quote ? `Redeemable for ${usd(quote.navUsd)} of the underlying tokens` : ""}</span>
+                    <span className={`q-v2 ${loading || !activeQuote ? "dim" : ""}`}>{activeQuote ? `${sharesDisplay(activeQuote.sharesWei)} ${activeQuote.composite.symbol}` : "…"}</span>
+                    <span className="q-sub">{activeQuote ? `Redeemable for ${usd(activeQuote.navUsd)} of the underlying tokens` : ""}</span>
                   </div>
 
                   <div className="q-grid">
                     <div>
                       <span>All-in cost vs redeem</span>
-                      <b className={(quote?.executionCostBps ?? 0) > 50 ? "warn" : "good"}>
-                        {quote ? costBps(quote.executionCostBps) : "-"}
+                      <b className={(activeQuote?.executionCostBps ?? 0) > 50 ? "warn" : "good"}>
+                        {activeQuote ? costBps(activeQuote.executionCostBps) : "-"}
                       </b>
                     </div>
                     <div><span>Network</span><b>Elysium · 99901</b></div>
-                    <div><span>Quoted at block</span><b>{quote?.asOfBlock ? Number(quote.asOfBlock).toLocaleString("en-US") : "-"}</b></div>
-                    <div><span>Trusted value</span><b>{quote?.trusted ? "Yes" : "No"}</b></div>
+                    <div><span>Quoted at block</span><b>{activeQuote?.asOfBlock ? Number(activeQuote.asOfBlock).toLocaleString("en-US") : "-"}</b></div>
+                    <div><span>Trusted value</span><b>{activeQuote ? (activeQuote.trusted ? "Yes" : "No") : "-"}</b></div>
                   </div>
 
                   <div className="q-foot">
-                    {loading ? "Re-quoting…" : "Live eth_call simulation · pool fees included · gas excluded"}
+                    {loading || !activeQuote ? "Re-quoting…" : "Live eth_call simulation · pool fees included · gas excluded"}
                   </div>
                 </>
               )}
@@ -447,7 +488,7 @@ export default function Home() {
                 <button
                   type="button"
                   className="btn btn-dark btn-pill btn-block"
-                  onClick={() => go(`/new?b=${symbol}&usd=${Number(amount) || 100}`)}
+                  onClick={() => go(`/new?b=${symbol}&usd=${amountInvalid ? 100 : usdNum}`)}
                 >
                   Make this a payment link →
                 </button>

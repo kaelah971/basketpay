@@ -31,6 +31,7 @@ export default async function handler(req, res) {
   } catch (e) {
     const msg = String(e && e.message ? e.message : e);
     const rpcMsg = e && e.rpc && e.rpc.data ? ` (${String(e.rpc.data).slice(0, 140)})` : "";
-    res.status(400).json({ error: msg + rpcMsg });
+    const status = e && e.upstream ? (e.status === 429 ? 503 : 502) : 400;
+    res.status(status).json({ error: msg + rpcMsg });
   }
 }

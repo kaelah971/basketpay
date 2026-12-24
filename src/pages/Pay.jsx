@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { encodeFunctionData, parseAbi } from "viem";
 import {
   apiJson, decodePayload, isAddress, ZERO, sharesDisplay, usd, hype, costBps, shortAddr,
@@ -8,6 +8,56 @@ import {
 import { Link } from "../App.jsx";
 
 const transferAbi = parseAbi(["function transfer(address to, uint256 amount) returns (bool)"]);
+
+// Explicit checkout state machine:
+// idle -> requoting -> signing -> confirming -> paid | reverted | timed_out
+// Any pre-broadcast rejection returns cleanly to idle with error and no stale tx hash.
+const INITIAL_TX = { phase: "idle", kind: "", hash: "", error: "" };
+
+function txReducer(state, action) {
+  switch (action.type) {
+    case "START_REQUOTE":
+      return { phase: "requoting", kind: action.kind, hash: "", error: "" };
+    case "START_SIGN":
+      return { phase: "signing", kind: action.kind, hash: "", error: "" };
+    case "BROADCAST":
+      return { phase: "confirming", kind: state.kind, hash: action.hash, error: "" };
+    case "CONFIRMED":
+      return { phase: "paid", kind: state.kind, hash: state.hash, error: "" };
+    case "REVERTED":
+      return {
+        phase: "reverted",
+        kind: state.kind,
+        hash: state.hash,
+        error: "Transaction reverted on-chain. Nothing moved except gas.",
+      };
+    case "TIMED_OUT":
+      return {
+        phase: "timed_out",
+        kind: state.kind,
+        hash: state.hash,
+        error: "Confirmation timed out after 90s. Check the explorer link before retrying so you do not pay twice.",
+      };
+    case "FAIL_BEFORE_SEND":
+      return { phase: "idle", kind: "", hash: "", error: action.error };
+    case "CLEAR_ERROR":
+      return state.phase === "idle" ? { ...state, error: "" } : state;
+    case "RESET":
+      return INITIAL_TX;
+    default:
+      return state;
+  }
+}
+
+function readPriorPayment(key) {
+  try {
+    const raw = sessionStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch { return null; }
+}
+function savePriorPayment(key, info) {
+  try { sessionStorage.setItem(key, JSON.stringify(info)); } catch { /* ignore */ }
+}
 
 export default function Pay({ payload }) {
   const inv = useMemo(() => {
@@ -19,50 +69,123 @@ export default function Pay({ payload }) {
     return p;
   }, [payload]);
 
+  const paidStorageKey = `bp_paid_${payload || ""}`;
+  const [priorPaid, setPriorPaid] = useState(() => (!inv.error && !inv.d ? readPriorPayment(paidStorageKey) : null));
+
+  // Quote freshness machine
   const [quote, setQuote] = useState(null);
   const [qErr, setQErr] = useState("");
   const [loading, setLoading] = useState(false);
   const [flash, setFlash] = useState(false);
   const [showLegs, setShowLegs] = useState(false);
+  const [nowSec, setNowSec] = useState(() => Math.floor(Date.now() / 1000));
   const reqId = useRef(0);
+  const quoteAbortRef = useRef(null);
+  const timersRef = useRef([]);
 
+  // Wallet & explicit checkout reducer
   const [account, setAccount] = useState("");
+  const accountRef = useRef("");
   const [connecting, setConnecting] = useState(false);
   const [wErr, setWErr] = useState("");
-  const [payState, setPayState] = useState("idle"); // idle | sending | confirming | done
-  const [payErr, setPayErr] = useState("");
-  const [txHash, setTxHash] = useState("");
-  const [paidWith, setPaidWith] = useState(""); // "hype" | "shares"
+  const [tx, dispatch] = useReducer(txReducer, INITIAL_TX);
   const [copied, setCopied] = useState("");
+  const receiptAbortRef = useRef(null);
+  const mountedRef = useRef(true);
+
+  useEffect(() => { accountRef.current = account; }, [account]);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      quoteAbortRef.current?.abort();
+      receiptAbortRef.current?.abort();
+      timersRef.current.forEach(clearTimeout);
+    };
+  }, []);
+
+  // Track wall-clock time so expired quotes (past 10-min deadline) are surfaced clearly.
+  useEffect(() => {
+    const t = setInterval(() => setNowSec(Math.floor(Date.now() / 1000)), 15000);
+    return () => clearInterval(t);
+  }, []);
+
+  // Sync external wallet account / chain changes via EIP-1193 events.
+  useEffect(() => {
+    const eth = typeof window !== "undefined" ? window.ethereum : null;
+    if (!eth || typeof eth.on !== "function") return undefined;
+    const onAccounts = (accounts) => {
+      const next = (accounts && accounts[0]) || "";
+      setAccount(next);
+      accountRef.current = next;
+      if (!next && tx.phase === "idle") dispatch({ type: "CLEAR_ERROR" });
+    };
+    const onChain = () => {
+      if (tx.phase === "idle") dispatch({ type: "CLEAR_ERROR" });
+    };
+    eth.on("accountsChanged", onAccounts);
+    eth.on("chainChanged", onChain);
+    return () => {
+      if (typeof eth.removeListener === "function") {
+        eth.removeListener("accountsChanged", onAccounts);
+        eth.removeListener("chainChanged", onChain);
+      }
+    };
+  }, [tx.phase]);
+
+  const scheduleTimer = (fn, ms) => {
+    const id = setTimeout(() => { if (mountedRef.current) fn(); }, ms);
+    timersRef.current.push(id);
+  };
 
   const fetchQuote = useCallback(async (quiet) => {
     if (inv.error) return null;
+    quoteAbortRef.current?.abort();
+    const ctrl = new AbortController();
+    quoteAbortRef.current = ctrl;
     const id = ++reqId.current;
     if (!quiet) setLoading(true);
     try {
-      const q = await apiJson(`/api/quote?composite=${inv.c}&shares=${exactSharesStr(inv.s)}&to=${inv.t}`);
-      if (reqId.current === id) {
+      const q = await apiJson(
+        `/api/quote?composite=${inv.c}&shares=${exactSharesStr(inv.s)}&to=${inv.t}`,
+        { signal: ctrl.signal }
+      );
+      if (mountedRef.current && reqId.current === id) {
         setQuote(q);
         setQErr("");
-        if (quiet) { setFlash(true); setTimeout(() => setFlash(false), 700); }
+        setNowSec(Math.floor(Date.now() / 1000));
+        if (quiet) {
+          setFlash(true);
+          scheduleTimer(() => setFlash(false), 700);
+        }
       }
       return q;
     } catch (e) {
-      if (reqId.current === id) setQErr(e.message || "Could not quote this payment");
+      if (ctrl.signal.aborted) return null;
+      if (mountedRef.current && reqId.current === id) {
+        setQErr(e.message || "Could not quote this payment");
+      }
       return null;
     } finally {
-      if (reqId.current === id) setLoading(false);
+      if (mountedRef.current && reqId.current === id) setLoading(false);
     }
   }, [inv]);
 
   useEffect(() => { fetchQuote(false); }, [fetchQuote]);
   useEffect(() => {
-    const t = setInterval(() => { if (payState === "idle") fetchQuote(true); }, 25000);
+    const t = setInterval(() => {
+      if (tx.phase === "idle") fetchQuote(true);
+    }, 25000);
     return () => clearInterval(t);
-  }, [fetchQuote, payState]);
+  }, [fetchQuote, tx.phase]);
 
   async function copyText(text, tag) {
-    try { await navigator.clipboard.writeText(text); setCopied(tag); setTimeout(() => setCopied(""), 1500); } catch { /* ignore */ }
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(tag);
+      scheduleTimer(() => setCopied(""), 1500);
+    } catch { /* ignore */ }
   }
 
   async function connect() {
@@ -71,47 +194,88 @@ export default function Pay({ payload }) {
     try {
       const eth = getEth();
       const acct = await connectWallet(eth);
+      if (!mountedRef.current) return;
+      accountRef.current = acct;
       setAccount(acct);
-    } catch (e) { setWErr(walletError(e)); }
-    finally { setConnecting(false); }
+    } catch (e) {
+      if (mountedRef.current) setWErr(walletError(e));
+    } finally {
+      if (mountedRef.current) setConnecting(false);
+    }
   }
 
-  async function runTx(fn, kind) {
-    setPayErr(""); setPayState("sending"); setPaidWith(kind); setTxHash("");
+  function disconnect() {
+    if (busy) return;
+    accountRef.current = "";
+    setAccount("");
+    setWErr("");
+    if (tx.phase !== "paid") dispatch({ type: "RESET" });
+  }
+
+  async function submitAndConfirm(buildTx, kind) {
     try {
       const eth = getEth();
-      if (!account) { const a = await connectWallet(eth); setAccount(a); }
-      const hash = await fn(eth);
-      setTxHash(hash);
-      setPayState("confirming");
-      const receipt = await waitForReceipt(hash);
-      if (receipt.status !== "0x1") throw new Error("The transaction landed but reverted on-chain. Nothing moved except gas.");
-      setPayState("done");
+      let activeAcct = accountRef.current;
+      if (!activeAcct) {
+        dispatch({ type: "FAIL_BEFORE_SEND", error: "Wallet disconnected before signing. Connect your wallet to continue." });
+        return;
+      }
+      dispatch({ type: "START_SIGN", kind });
+      const txPayload = buildTx();
+      const hash = await sendEthTx(eth, activeAcct, txPayload);
+      if (!mountedRef.current) return;
+
+      dispatch({ type: "BROADCAST", hash });
+      receiptAbortRef.current?.abort();
+      const ctrl = new AbortController();
+      receiptAbortRef.current = ctrl;
+
+      const outcome = await waitForReceipt(hash, { timeoutMs: 90000, signal: ctrl.signal });
+      if (!mountedRef.current || outcome.status === "aborted") return;
+
+      if (outcome.status === "confirmed") {
+        dispatch({ type: "CONFIRMED" });
+        const info = { hash, kind, at: Date.now() };
+        savePriorPayment(paidStorageKey, info);
+        setPriorPaid(info);
+      } else if (outcome.status === "reverted") {
+        dispatch({ type: "REVERTED" });
+      } else {
+        dispatch({ type: "TIMED_OUT" });
+      }
     } catch (e) {
-      setPayState("idle");
-      setPayErr(walletError(e));
+      if (mountedRef.current) {
+        dispatch({ type: "FAIL_BEFORE_SEND", error: walletError(e) });
+      }
     }
   }
 
   async function payHype() {
-    setPayErr(""); setPayState("sending"); setPaidWith("hype");
+    if (busy || tx.phase === "paid") return;
+    dispatch({ type: "START_REQUOTE", kind: "hype" });
     let fresh;
     try {
       fresh = await fetchQuote(false);
+      if (!mountedRef.current) return;
+      if (!accountRef.current) {
+        dispatch({ type: "FAIL_BEFORE_SEND", error: "Wallet disconnected while quoting. Reconnect to pay." });
+        return;
+      }
       if (!fresh || !fresh.tx) throw new Error("Could not get a fresh quote. Try again.");
-    } catch (e) { setPayState("idle"); setPayErr(e.message || "Quote failed"); return; }
-    await runTx(async (eth) => {
-      if (!account) throw new Error("Connect a wallet first.");
-      return sendEthTx(eth, account, fresh.tx);
-    }, "hype");
+    } catch (e) {
+      if (mountedRef.current) {
+        dispatch({ type: "FAIL_BEFORE_SEND", error: e.message || "Quote failed" });
+      }
+      return;
+    }
+    await submitAndConfirm(() => fresh.tx, "hype");
   }
 
   async function payShares() {
-    setPayErr("");
-    await runTx(async (eth) => {
-      if (!account) throw new Error("Connect a wallet first.");
+    if (busy || tx.phase === "paid") return;
+    await submitAndConfirm(() => {
       const data = encodeFunctionData({ abi: transferAbi, functionName: "transfer", args: [inv.t, BigInt(inv.s)] });
-      return sendEthTx(eth, account, { to: inv.c, value: "0", data });
+      return { to: inv.c, value: "0", data };
     }, "shares");
   }
 
@@ -132,11 +296,31 @@ export default function Pay({ payload }) {
 
   const sym = inv.y || quote?.composite?.symbol || "shares";
   const flagship = FLAGSHIPS.find((f) => f.address.toLowerCase() === inv.c.toLowerCase());
-  const busy = payState === "sending" || payState === "confirming";
+  const busy = tx.phase === "requoting" || tx.phase === "signing" || tx.phase === "confirming";
+  const isPaid = tx.phase === "paid";
+  const canPay = !busy && !isPaid;
+  const quoteExpired = !!(quote && quote.deadline && nowSec >= quote.deadline && !isPaid);
   const gift = !!inv.g;
   const demo = !!inv.d;
   const created = inv.ts ? new Date(inv.ts).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
   const verifyCurl = `curl -s "${typeof window !== "undefined" ? window.location.origin : ""}/api/quote?composite=${inv.c}&shares=${exactSharesStr(inv.s)}&to=${inv.t}"`;
+
+  const hypeBtnLabel = () => {
+    if (tx.kind === "hype") {
+      if (tx.phase === "requoting") return "Getting fresh quote…";
+      if (tx.phase === "signing") return "Confirm in your wallet…";
+      if (tx.phase === "confirming") return "Confirming on Elysium…";
+    }
+    return <>Pay with HYPE <small>· cap {hype(quote.maxHype)} HYPE</small></>;
+  };
+
+  const sharesBtnLabel = () => {
+    if (tx.kind === "shares") {
+      if (tx.phase === "signing") return "Confirm in your wallet…";
+      if (tx.phase === "confirming") return "Confirming on Elysium…";
+    }
+    return <>Pay with {sharesDisplay(inv.s)} {sym} <small>· plain transfer</small></>;
+  };
 
   return (
     <div className="ios-page pay-page">
@@ -158,8 +342,8 @@ export default function Pay({ payload }) {
 
               <div className="ios-pass-head">
                 <span className="ios-pass-kicker">{gift ? "GIFT RECEIPT" : demo ? "SAMPLE INVOICE" : "INVOICE"}</span>
-                <span className={`ios-status-badge ${payState === "done" ? "paid" : demo ? "sample" : ""}`}>
-                  {payState === "done" ? "PAID" : demo ? "SAMPLE" : "UNPAID"}
+                <span className={`ios-status-badge ${isPaid ? "paid" : demo ? "sample" : ""}`}>
+                  {isPaid ? "PAID" : demo ? "SAMPLE" : "UNPAID"}
                 </span>
               </div>
 
@@ -227,6 +411,14 @@ export default function Pay({ payload }) {
                 <span className="ios-live-mini">Elysium</span>
               </div>
 
+              {priorPaid && !isPaid && (
+                <div className="ios-warn-banner" role="status">
+                  <b>Already paid in this browser session.</b>{" "}
+                  Tx <a className="mono" href={explorerTx(priorPaid.hash)} target="_blank" rel="noreferrer">{shortAddr(priorPaid.hash)} ↗</a>.
+                  Check the explorer before paying again to avoid a duplicate payment.
+                </div>
+              )}
+
               {qErr && !quote && (
                 <div className="ios-alert-err">
                   <b>Could not get a live quote.</b> {qErr}
@@ -264,6 +456,14 @@ export default function Pay({ payload }) {
                       </div>
                     </div>
                   </div>
+
+                  {(qErr || quoteExpired) && !isPaid && (
+                    <div className="ios-warn-banner" role="status">
+                      {quoteExpired
+                        ? <><b>Quote expired.</b> Refresh the quote before signing.</>
+                        : <><b>Quote refresh failed:</b> {qErr}. Showing previous quote.</>}
+                    </div>
+                  )}
 
                   <p className="ios-cap-note">
                     Your wallet signs a cap of <b>{hype(quote.maxHype)} HYPE</b> (quote + 1% per-token cushion, 0.5% on wrapped HYPE).
@@ -314,9 +514,9 @@ export default function Pay({ payload }) {
                       type="button"
                       className="ios-link-btn"
                       onClick={() => fetchQuote(false)}
-                      disabled={loading || busy}
+                      disabled={loading || busy || isPaid}
                     >
-                      {loading ? "Re-quoting…" : "↻ Refresh quote"}
+                      {isPaid ? "Quote locked (paid)" : loading ? "Re-quoting…" : "↻ Refresh quote"}
                     </button>
                     <span>Simulated with <code>eth_call</code></span>
                   </div>
@@ -327,7 +527,7 @@ export default function Pay({ payload }) {
                       <b>This is a sample invoice.</b> The quote above is live on Elysium; payments are disabled on the sample.{" "}
                       <Link to="/new">Create your own payment link in 20 seconds →</Link>
                     </div>
-                  ) : !account ? (
+                  ) : isPaid ? null : !account ? (
                     <div className="ios-action-stack">
                       <button
                         type="button"
@@ -342,11 +542,16 @@ export default function Pay({ payload }) {
                       </p>
                       {wErr && <div className="ios-alert-err" role="alert">{wErr}</div>}
                     </div>
-                  ) : payState === "done" ? null : (
+                  ) : (
                     <div className="ios-action-stack">
                       <div className="ios-connected-bar">
                         <span className="acct-chip">{shortAddr(account)}</span>
-                        <button type="button" className="ios-link-btn" onClick={() => { setAccount(""); setPayErr(""); }}>
+                        <button
+                          type="button"
+                          className="ios-link-btn"
+                          onClick={disconnect}
+                          disabled={busy}
+                        >
                           Disconnect
                         </button>
                       </div>
@@ -355,11 +560,9 @@ export default function Pay({ payload }) {
                         type="button"
                         className="btn btn-dark btn-ios-primary btn-block"
                         onClick={payHype}
-                        disabled={busy || loading}
+                        disabled={!canPay || loading}
                       >
-                        {busy && paidWith === "hype"
-                          ? (payState === "sending" ? "Confirm in your wallet…" : "Confirming on Elysium…")
-                          : <>Pay with HYPE <small>· cap {hype(quote.maxHype)} HYPE</small></>}
+                        {hypeBtnLabel()}
                       </button>
 
                       <div className="ios-or-divider"><span>or if you already hold {sym}</span></div>
@@ -368,11 +571,9 @@ export default function Pay({ payload }) {
                         type="button"
                         className="btn btn-soft btn-ios-secondary btn-block"
                         onClick={payShares}
-                        disabled={busy}
+                        disabled={!canPay}
                       >
-                        {busy && paidWith === "shares"
-                          ? (payState === "sending" ? "Confirm in your wallet…" : "Confirming on Elysium…")
-                          : <>Pay with {sharesDisplay(inv.s)} {sym} <small>· plain transfer</small></>}
+                        {sharesBtnLabel()}
                       </button>
 
                       <p className="ios-caption center">
@@ -381,22 +582,47 @@ export default function Pay({ payload }) {
                     </div>
                   )}
 
-                  {payErr && <div className="ios-alert-err" role="alert"><b>Payment not sent.</b> {payErr}</div>}
-
-                  {txHash && (
-                    <div className={`tx-box ${payState === "done" ? "ok" : ""}`}>
-                      <span className="tx-k">{payState === "done" ? "Paid on-chain ✓" : "Transaction sent, confirming…"}</span>
-                      <a className="mono" href={explorerTx(txHash)} target="_blank" rel="noreferrer">{shortAddr(txHash)} ↗</a>
-                      {payState === "done" && (
-                        <p>{sharesDisplay(inv.s)} {sym} {paidWith === "shares" ? "transferred" : "minted"} to {shortAddr(inv.t)}.</p>
-                      )}
+                  {/* Explicit mutually-exclusive transaction outcome banners */}
+                  {tx.phase === "idle" && tx.error && (
+                    <div className="ios-alert-err" role="alert">
+                      <b>Payment not sent.</b> {tx.error}
                     </div>
                   )}
 
-                  {payState === "done" && (
-                    <Link className="btn btn-dark btn-ios-primary btn-block" to="/new">
-                      Make your own payment link →
-                    </Link>
+                  {tx.phase === "confirming" && tx.hash && (
+                    <div className="tx-box" role="status">
+                      <span className="tx-k">Transaction sent, confirming…</span>
+                      <a className="mono" href={explorerTx(tx.hash)} target="_blank" rel="noreferrer">{shortAddr(tx.hash)} ↗</a>
+                    </div>
+                  )}
+
+                  {tx.phase === "reverted" && tx.hash && (
+                    <div className="tx-box reverted" role="alert">
+                      <span className="tx-k">Transaction reverted on-chain</span>
+                      <a className="mono" href={explorerTx(tx.hash)} target="_blank" rel="noreferrer">{shortAddr(tx.hash)} ↗</a>
+                      <p>{tx.error}</p>
+                    </div>
+                  )}
+
+                  {tx.phase === "timed_out" && tx.hash && (
+                    <div className="tx-box timed-out" role="alert">
+                      <span className="tx-k">Confirmation timed out</span>
+                      <a className="mono" href={explorerTx(tx.hash)} target="_blank" rel="noreferrer">{shortAddr(tx.hash)} ↗</a>
+                      <p>{tx.error}</p>
+                    </div>
+                  )}
+
+                  {tx.phase === "paid" && tx.hash && (
+                    <>
+                      <div className="tx-box ok" role="status">
+                        <span className="tx-k">Paid on-chain ✓</span>
+                        <a className="mono" href={explorerTx(tx.hash)} target="_blank" rel="noreferrer">{shortAddr(tx.hash)} ↗</a>
+                        <p>{sharesDisplay(inv.s)} {sym} {tx.kind === "shares" ? "transferred" : "minted"} to {shortAddr(inv.t)}.</p>
+                      </div>
+                      <Link className="btn btn-dark btn-ios-primary btn-block" to="/new">
+                        Make your own payment link →
+                      </Link>
+                    </>
                   )}
                 </>
               )}

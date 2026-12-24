@@ -906,6 +906,18 @@ code, pre, .mono { font-family: var(--mono); }
   font-size: 12px;
   color: var(--muted);
 }
+.q-invalid {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 24px 18px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.q-invalid p { margin: 0; font-size: 14px; }
 .q-actions { margin-top: 16px; }
 
 /* ==================== BASKETS GRID ==================== */
@@ -1733,6 +1745,19 @@ code, pre, .mono { font-family: var(--mono); }
 }
 .ios-demo-banner a { color: var(--blue); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 
+.ios-warn-banner {
+  margin-top: 12px;
+  background: rgba(255, 149, 0, 0.12);
+  color: #8f4f00;
+  padding: 12px 14px;
+  border-radius: 16px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.ios-warn-banner a { color: inherit; text-decoration: underline; font-weight: 600; }
+
+.ios-link-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
 .ios-action-stack { display: flex; flex-direction: column; gap: 10px; }
 .ios-connected-bar {
   display: flex;
@@ -1765,6 +1790,14 @@ code, pre, .mono { font-family: var(--mono); }
   background: var(--green-soft);
   color: #16652c;
   margin-bottom: 12px;
+}
+.tx-box.reverted {
+  background: var(--red-soft);
+  color: #b51f18;
+}
+.tx-box.timed-out {
+  background: rgba(255, 149, 0, 0.14);
+  color: #8f4f00;
 }
 .tx-k { font-weight: 700; font-size: 14.5px; }
 .tx-box a { color: inherit; text-decoration: underline; font-size: 13px; }

@@ -56,15 +56,19 @@ export function Link({ to, className, children, onClick, ...rest }) {
 }
 
 export function scrollHome(id) {
-  const doScroll = () => {
+  const tryScroll = (attempts = 0) => {
     const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    if (attempts < 15) requestAnimationFrame(() => tryScroll(attempts + 1));
   };
   const current = readRoute().split("?")[0];
   if (current !== "/" && current !== "") {
     go("/");
-    setTimeout(doScroll, 140);
-  } else doScroll();
+    requestAnimationFrame(() => tryScroll(0));
+  } else tryScroll(0);
 }
 
 export function Logo({ light, small }) {
