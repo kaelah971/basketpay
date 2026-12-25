@@ -11,8 +11,8 @@
 
 ## What was measured and what was only looked at
 
-- **Measured/checked by tools:** `npx hyperframes check --json` (ok: true; 0 errors; 0 lint/runtime issues; 0 contrast warnings; 14 `text_below_floor` warnings kept, 1 `film_silent` warning kept); `snapshot --review` beat sheets, seam strips and phone sheets inspected; `snapshot --at` full-resolution frames at key beats inspected; live app values captured from `https://basketpay.vercel.app` in one session (`video/planning/capture-final-notes.json`).
-- **Not measured / not heard:** the film is silent; no music bed or SFX was authored. HeyGen was not signed in, no cleared/local music source was configured, and the skill says not to synthesize music in code. There is no voiceover; the bottom caption bars carry the narration. Sound is therefore unverified by definition; add a licensed minimal electronic pulse later if desired.
+- **Measured/checked by tools:** `npx hyperframes check --json` (ok: true; 0 errors; 0 lint/runtime issues; 0 contrast warnings; 0 audio findings; 14 `text_below_floor` warnings kept); `snapshot --review` beat sheets, seam strips and phone sheets inspected; `snapshot --at` full-resolution frames at key beats inspected; live app values captured from `https://basketpay.vercel.app` in one session (`video/planning/capture-final-notes.json`).
+- **Audio:** a calm American female voiceover was added using local Kokoro TTS (`af_heart`, 0.94x base speed; per-line speed adjustments where needed). 41 lines are timed to the scenes and mixed to **−16.3 LUFS integrated, −4.5 dBFS true peak, 0 clipping** (AAC stereo 48 kHz in the final MP4). No music bed or SFX was authored: HeyGen was not signed in and no cleared/local music source was configured; the skill says not to synthesize music in code. The voice was selected and measured, not auditioned by a human — replace with a human recording or another Kokoro voice if the tone is not right. Caption bars still carry the same teaching lines.
 - **Visual QA limits:** stills cannot prove easing smoothness or playback sync; the rendered MP4 should be checked with `ffprobe` and sampled frames from the file itself (done after render; see below).
 
 ## Weakest shot and what to improve with more time
@@ -24,7 +24,7 @@
 
 ## Warnings kept on purpose
 
-- `film_silent` (172 s): deliberate; no cleared audio source. Add music before publishing if desired.
+- Music is absent (no `film_silent` warning now because voiceover is present): the voiceover is intentional; add a licensed music bed before publishing if desired.
 - `text_below_floor` on small card/browser/footnote labels (14 findings): these replicate real product/UI metadata; all primary headlines, body copy and captions are at or above the readable floor (captions 28 px, body 25–31 px, headlines 58–176 px). Do not shrink the main copy further.
 - `[data-layout-allow-overlap]` on the hook amount stack: deliberate stacked amount layers.
 - Decorative background washes carry `data-layout-ignore`.
@@ -44,8 +44,8 @@
 
 ## Delivery note
 
-- **Render command:** `npx hyperframes render -o renders/basketpay-demo-2m52.mp4 --quality delivery --fps 30 --skill=hyperframes` (rendered 5m 35.2s).
-- **Output verified from the file with `ffprobe`:** `172.000 s` (2:52), `1920×1080`, `30/1` fps, `5160` frames, H.264, no audio stream, `20,682,573` bytes (`~19.7 MiB`). Duration is 8 s under the 3:00 cap.
-- **Playback QA:** 33 frames sampled from the rendered MP4 (0 s to 171.5 s) and inspected; they match the reviewed snapshots, with the mock-wallet badge, the historical-transfer footnote and the final CTA all present.
-- **Deliverables copied to the repo:** `basketpay/docs/demo/basketpay-demo.mp4`, `basketpay/docs/demo/poster.png` (28 s), `basketpay/docs/demo/poster-cta.png` (168 s), `basketpay/docs/demo/REVIEW.md`.
-- **Not checked / not heard:** the film is silent; sound was not auditioned because there is no audio track. Easing smoothness is inferred from sampled frames and the render pipeline, not watched in a player.
+- **Render command:** `npx hyperframes render -o renders/basketpay-demo-2m52-vo.mp4 --quality delivery --fps 30 --skill=hyperframes` (rendered 6m 22.6s).
+- **Output verified from the file with `ffprobe`:** `172.000 s` (2:52), `1920×1080`, `30/1` fps, `5160` frames, H.264 video + AAC stereo 48 kHz audio, `24,124,219` bytes (`~23.0 MiB`). Duration is 8 s under the 3:00 cap. Audio measured by `npx hyperframes audio`: −16.3 LUFS integrated, −4.5 dBFS true peak, 0 clipping.
+- **Playback QA:** 33 frames sampled from the rendered silent cut and inspected; visuals are unchanged in the voiceover render. All 41 narration lines were generated, timed with no overlaps, mixed into `assets/voice/narration_master.wav`, and checked in the final MP4. The mock-wallet badge, historical-transfer footnote and final CTA remain present.
+- **Deliverables copied to the repo:** `basketpay/docs/demo/basketpay-demo.mp4` (voiceover version), `basketpay/docs/demo/poster.png` (28 s), `basketpay/docs/demo/poster-cta.png` (168 s), `basketpay/docs/demo/REVIEW.md`.
+- **Not checked / not heard:** the voiceover was measured (loudness, peaks, clipping, cue timings) but not auditioned by a human. Easing smoothness is inferred from sampled frames and the render pipeline, not watched in a player. Visuals are unchanged from the silent cut.

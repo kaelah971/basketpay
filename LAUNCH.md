@@ -2,7 +2,7 @@
 
 Everything here is **draft text the user can post or skip**. The Composites track's published rules do **not** require an X post, hashtags, quotes or a video; the entry is the 4-step form (see `SUBMISSION-ANSWERS.md`). Nothing here has been posted.
 
-**Built demo video:** [docs/demo/basketpay-demo.mp4](docs/demo/basketpay-demo.mp4) — 2:52, 1920×1080, 30 fps, silent with on-screen captions. It adapts the pacing/structure of the user-supplied 3:07 reference (light hook → four-step product walkthrough → dark sponsor/proof world → honest limits → CTA) using BasketPay's own brand, real app captures and receipts. Review notes: [docs/demo/REVIEW.md](docs/demo/REVIEW.md).
+**Built demo video:** [docs/demo/basketpay-demo.mp4](docs/demo/basketpay-demo.mp4) — 2:52, 1920×1080, 30 fps, calm voiceover with on-screen captions. It adapts the pacing/structure of the user-supplied 3:07 reference (light hook → four-step product walkthrough → dark sponsor/proof world → honest limits → CTA) using BasketPay's own brand, real app captures and receipts. Review notes: [docs/demo/REVIEW.md](docs/demo/REVIEW.md).
 
 ## X / social launch post (draft, 280-char-friendly thread)
 
