@@ -2,6 +2,8 @@
 
 Everything here is **draft text the user can post or skip**. The Composites track's published rules do **not** require an X post, hashtags, quotes or a video; the entry is the 4-step form (see `SUBMISSION-ANSWERS.md`). Nothing here has been posted.
 
+**Built demo video:** [docs/demo/basketpay-demo.mp4](docs/demo/basketpay-demo.mp4) — 2:52, 1920×1080, 30 fps, silent with on-screen captions. It adapts the pacing/structure of the user-supplied 3:07 reference (light hook → four-step product walkthrough → dark sponsor/proof world → honest limits → CTA) using BasketPay's own brand, real app captures and receipts. Review notes: [docs/demo/REVIEW.md](docs/demo/REVIEW.md).
+
 ## X / social launch post (draft, 280-char-friendly thread)
 
 **1/4**
@@ -49,7 +51,9 @@ Everything here is **draft text the user can post or skip**. The Composites trac
 - **Submission (fill when sent):** Submitted BasketPay to the Montra Holidays Composites track: <link to form confirmation if any>. Live: https://basketpay.vercel.app/
 - **Result (fill when announced 25 Dec):** <placement / prize / feedback>
 
-## Demo video script (75–90 seconds; optional, not required by the rules)
+## Demo video (2:52 cut built; optional, not required by the rules)
+
+The built 2:52 cut is at [`docs/demo/basketpay-demo.mp4`](docs/demo/basketpay-demo.mp4). The 75–90 second script below is kept as an alternative shorter cut.
 
 | Time | Beat | On screen / said |
 | --- | --- | --- |

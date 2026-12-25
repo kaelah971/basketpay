@@ -25,7 +25,7 @@ The entry form is 4 steps on https://composites.montramarkets.xyz/competition. T
 1. Live app: `https://basketpay.vercel.app`
 2. Source + judge-ready README + receipts: `https://github.com/kaelah971/basketpay`
 3. Sample invoice (live quote, payments disabled, no wallet needed): `https://basketpay.vercel.app/demo`
-4. Optional: the launch post (if the user posts it) — otherwise leave empty or use the README proof section `https://github.com/kaelah971/basketpay#what-it-proves`
+4. Demo video (2:52, silent with captions; mock-wallet beat labelled): `https://github.com/kaelah971/basketpay/blob/main/docs/demo/basketpay-demo.mp4`
 
 **Does it also use Elysium's precompiles? (optional)**
 > **No**

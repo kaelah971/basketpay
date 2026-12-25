@@ -2,11 +2,19 @@
 
 **Get paid in a whole basket.** Invoice in dollars, let your client pay HYPE, and the money lands in your wallet as a share of **MEGACAP, COMPUTE, BEDROCK or ELON** — one wallet signature, no new contracts, no custody.
 
-[Live app](https://basketpay.vercel.app/) · [Sample invoice (payments disabled, no wallet needed)](https://basketpay.vercel.app/demo) · [Verify in 60 seconds](#verify-in-60-seconds-no-account-no-keys) · [Code](https://github.com/kaelah971/basketpay)
+[Live app](https://basketpay.vercel.app/) · [Sample invoice (payments disabled, no wallet needed)](https://basketpay.vercel.app/demo) · [Demo video (2:52, captioned)](docs/demo/basketpay-demo.mp4) · [Verify in 60 seconds](#verify-in-60-seconds-no-account-no-keys) · [Code](https://github.com/kaelah971/basketpay)
 
 Built for **Montra Holidays 2026 — Composites track** (judged by the Montra team: "the most interesting real use of composites"; extended deadline Fri 1 Jan 2027, 00:00 UTC) by a solo builder. Independent entry, not affiliated with or endorsed by Montra. MIT licence.
 
 ![BasketPay home](docs/screens/home-hero.png)
+
+## Watch the 2:52 demo
+
+[![BasketPay demo poster](docs/demo/poster.png)](docs/demo/basketpay-demo.mp4)
+
+[Demo video (MP4, 1920×1080, 30 fps, 2:52, silent with on-screen captions)](docs/demo/basketpay-demo.mp4) · [Review notes](docs/demo/REVIEW.md)
+
+The walkthrough uses a live capture from 25 Dec 2026: **$100 → 1.4313 HYPE → 9.967512 MEGACAP**, wallet cap **1.4456 HYPE**, **+34 bps** over redeem value, quote block **31,124,040**. The proof section uses the frozen 24 Dec 2026 graded run (12/12, 28.5 bps median, 55 bps worst). The wallet checkout is shown with a persistent **MOCK-WALLET UI TEST · NO FUNDS MOVED** label, and the `/api/status` terminal card is a real historical Elysium transfer used to test the endpoint, not a BasketPay payment. No real funded payment has been broadcast. The cut is silent because no cleared music or voiceover source was used; the bottom captions carry the narration.
 
 ## 4 clicks for judges (no wallet, no keys)
 
