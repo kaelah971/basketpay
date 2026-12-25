@@ -12,9 +12,9 @@ Built for **Montra Holidays 2026 — Composites track** (judged by the Montra te
 
 [![BasketPay demo poster](docs/demo/poster.png)](docs/demo/basketpay-demo.mp4)
 
-[Demo video (MP4, 1920×1080, 30 fps, 2:52, calm voiceover + on-screen captions)](docs/demo/basketpay-demo.mp4) · [Voiceover transcript](docs/demo/VOICEOVER.md) · [Review notes](docs/demo/REVIEW.md)
+[Demo video (MP4, 1920×1080, 30 fps, 2:52, calm voiceover, no on-screen captions)](docs/demo/basketpay-demo.mp4) · [Voiceover transcript](docs/demo/VOICEOVER.md) · [Review notes](docs/demo/REVIEW.md)
 
-The walkthrough uses a live capture from 25 Dec 2026: **$100 → 1.4313 HYPE → 9.967512 MEGACAP**, wallet cap **1.4456 HYPE**, **+34 bps** over redeem value, quote block **31,124,040**. The proof section uses the frozen 24 Dec 2026 graded run (12/12, 28.5 bps median, 55 bps worst). The wallet checkout is shown with a persistent **MOCK-WALLET UI TEST · NO FUNDS MOVED** label, and the `/api/status` terminal card is a real historical Elysium transfer used to test the endpoint, not a BasketPay payment. No real funded payment has been broadcast. The narration is a calm American female voice generated locally with Kokoro (`af_heart`); the bottom captions carry the same teaching lines. No music bed is included yet.
+The walkthrough uses a live capture from 25 Dec 2026: **$100 → 1.4313 HYPE → 9.967512 MEGACAP**, wallet cap **1.4456 HYPE**, **+34 bps** over redeem value, quote block **31,124,040**. The proof section uses the frozen 24 Dec 2026 graded run (12/12, 28.5 bps median, 55 bps worst). The wallet checkout is shown with a persistent **MOCK-WALLET UI TEST · NO FUNDS MOVED** label, and the `/api/status` terminal card is a real historical Elysium transfer used to test the endpoint, not a BasketPay payment. No real funded payment has been broadcast. The narration is a calm American female voice generated locally with Kokoro (`af_heart`). There are no on-screen captions; the voiceover carries the story. No music bed is included yet.
 
 ## 4 clicks for judges (no wallet, no keys)
 

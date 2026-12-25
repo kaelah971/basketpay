@@ -1,6 +1,6 @@
 # BasketPay demo — voiceover transcript
 
-Voice: **Kokoro `af_heart`** (American English, female), local TTS. One narrative passage per scene so the story flows across cuts; speed 0.94–1.06 where needed. Mixed to −16.2 LUFS integrated, −4.5 dBFS true peak, 0 clipping. On-screen captions carry the same teaching points; no music bed.
+Voice: **Kokoro `af_heart`** (American English, female), local TTS. One narrative passage per scene so the story flows across cuts; speed 0.94–1.06 where needed. Mixed to −16.2 LUFS integrated, −4.5 dBFS true peak, 0 clipping. No on-screen captions; the voiceover carries the story. No music bed.
 
 | Scene | Start | End | Spoken passage |
 |---|---|---|---|
