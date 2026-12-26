@@ -1,51 +1,64 @@
-# Review — BasketPay demo (2:52)
+# Review: BasketPay demo v2 (2:53)
+
+New cut. Replaces the first 15-scene demo with a nine-scene film: dark spec-ad hook, four-card explainer carousel, live-app teaching walkthrough, verification, proof, labelled limits, and one call to action. Same calm American female voiceover direction, no caption bars. The first cut stays in git history and in `video/basketpay-demo/`.
 
 ## Creative calls
 
-- **One invoice, three units** is the film's spine: a single invoice card morphs from `$100` to `1.4313 HYPE` to `9.967512 MEGACAP`, then returns as the CTA promise. This is an original BasketPay object, not a copy of the reference's two-card “gap” composition.
-- **Chaptered walkthrough (Steps 01–04)** is where the reference's pacing is most directly transferred: persistent device anchor + `STEP 0x / 04` + progress bars + one live metric/context card per step. Browser window for the payee's `/new` flow; phone frame for the client's `/pay` flow.
-- **The dark world** is used once, for the sponsor primitive: “One call. Whole basket.” → `CompositeZapV3.zapIn` flow → measured proof grid → coverage table. It follows the reference's light → dark → light structure but uses BasketPay's cool blue/green palette and its own diagram/number content.
-- **Honesty beat** is kept as a first-class section, not a footnote: Verified / Mock-tested / Still open cards, followed by “Proof is the product.” and “Every claim has a receipt. Every gap is labelled.”
-- **Typography** uses BasketPay's own three faces: Inter for UI/body, Instrument Serif Italic for accent phrases (matching the live site's “whole basket.”), JetBrains Mono for data/terminal/URL details.
-- **Storylines not built:** (B) “The swap that disappears” (before/after split screen) and (C) “Follow the money” (one continuous HYPE-coin journey). Both are recorded in `STORYLINES.md`; A was chosen because the reference is a chaptered product walkthrough and it gives the judge the actual product with receipts fastest.
+- **One spine:** "Invoice in dollars. Paid in HYPE. The basket is three swaps away." flips to "Get paid in a whole basket." Then every walkthrough beat uses the same $100 MEGACAP example, ending with "9.994124 MEGACAP" in the pay receipt. One invoice, three units: dollars, HYPE, shares.
+- **Spec-ad hook (0:00 to 0:20):** a dark beat builds the invoice, the client's HYPE and the three swap legs, then cross-fades to the light brand promise with the landing-page shot and five infrastructure chips. "The basket is three swaps away" is the line the rest of the film answers.
+- **Carousel explainer (0:20 to 0:46):** four sliding cards, one per move: invoice fixes shares, one signature to CompositeZapV3, zap buys every leg then mints, settlement as ERC-20 in the wallet. A moving infrastructure ticker keeps the names on screen. Progress bars and an index counter mark the chapter.
+- **Teaching walkthrough (0:46 to 1:42):** three real screen recordings of `https://basketpay.vercel.app`, cut from one 43 s session: landing quote, create link (including the QR and payment link confirmation), and the pay page with the injected wallet. Each scene has the same grammar: a numbered pill at top left (`01 / 04`, `02 / 04`, `03 / 04`), a left callout that changes with the lesson, and a right context card. The pay scene carries a persistent amber `MOCK-WALLET UI TEST · NO FUNDS MOVED` badge.
+- **Verification (1:42 to 2:00):** a magnified crop of the paid state from the mock-wallet test beside a `GET /api/status` terminal response. A footnote says the response is a real historical Elysium transfer used to test the endpoint, not a BasketPay payment.
+- **Proof (2:00 to 2:23):** dark proof grid on the frozen 24 Dec 2026 run, with the 12/12, 28.5 bps, 55 bps and 0 contracts cards up front; second row adds 47/47 coverage, 10/10 refusals and the $100 cost-by-flagship bars. A closing line states all quotes are simulations and nothing was broadcast.
+- **Limits and statement (2:23 to 2:40):** Verified / Mock-tested / Still open cards, then "Every claim has a receipt. Every gap is labelled. Proof is the product."
+- **CTA (2:40 to 2:53):** one URL pill (`basketpay.vercel.app`), four chips, two links (`/demo`, `/new`), the GitHub repo, and a disclaimer that quotes are simulated, wallet checkout is mock-tested, and no real payment has been broadcast yet.
+- **Typography:** Inter for UI and body, Instrument Serif Italic for accent phrases, JetBrains Mono for data, URLs and terminal text. The palette is BasketPay's own: near-black, off-white, blue and green washes, amber for mock labels.
+- **Voiceover:** Kokoro `af_heart`, nine continuous passages, one per scene, speed 1.0. Written to Quill rules: problem first, specifics, labels, one call to action, no em dashes, no hype words.
 
-## What was measured and what was only looked at
+## What was checked
 
-- **Measured/checked by tools:** `npx hyperframes check --json` (ok: true; 0 errors; 0 lint/runtime issues; 0 contrast warnings; 0 audio findings; 14 `text_below_floor` warnings kept); `snapshot --review` beat sheets, seam strips and phone sheets inspected; `snapshot --at` full-resolution frames at key beats inspected; live app values captured from `https://basketpay.vercel.app` in one session (`video/planning/capture-final-notes.json`).
-- **Audio:** a calm American female voiceover using local Kokoro TTS (`af_heart`), rewritten with `quill` as one continuous narrative rather than per-caption lines. 15 scene-level passages (413 words, 44 sentences, 9.4 words/sentence average, longest 21 words; 0 em dashes, 0 banned hype words) are timed to the scenes with no overlaps and mixed to **−16.2 LUFS integrated, −4.5 dBFS true peak, 0 clipping** (AAC stereo 48 kHz in the final MP4). Speeds run 0.94–1.06 where a scene needed room. No music bed or SFX: HeyGen was not signed in and no cleared/local music source was configured. The voice was selected and measured, not auditioned by a human; replace with a human recording or another Kokoro voice if the tone is not right. Caption bars were removed at the user’s request; the voiceover alone carries the narration.
-- **Visual QA limits:** stills cannot prove easing smoothness or playback sync; the rendered MP4 should be checked with `ffprobe` and sampled frames from the file itself (done after render; see below).
+- **HyperFrames check:** `npx --yes hyperframes check --json` returned `ok: true` from fresh analysis after the final edits. Findings: lint 0, runtime 0, contrast 0, audio 0. Layout: 30 info-only findings (26 `canvas_overflow` from the sliding carousel strip, 2 `container_overflow`, 2 `panel_out_of_canvas`). Craft: 9 `text_below_floor` warnings and 7 `hold_unverified` warnings, both kept on purpose.
+- **Snapshots inspected:** review beat sheets, seam strips and phone sheets at 19.5 s, 46 s, 61.9 s, 79.3 s, 102.3 s, 120.3 s, 142.8 s and 160.3 s. Full-resolution frames inspected at 0, 2, 4, 14, 22, 33, 39, 50, 57, 66, 72, 82, 88, 95, 106, 112, 118, 121, 133, 141, 143, 148, 151, 155, 161, 165 and 172.5 s. Actual MP4 frames extracted at 143, 148, 151, 153, 155, 158, 160, 161, 165, 172 s and at each scene cut to confirm timing and first frames.
+- **Final file, measured with `ffprobe` and `ffmpeg`:** 172.833 s (2:53), 1920×1080, 30 fps, 5185 frames, H.264 video plus AAC stereo 48 kHz audio, 24,897,188 bytes (23.7 MiB). Under the three-minute cap by 7.2 s.
+- **Loudness:** integrated -16.2 LUFS, loudness range 3.1 LU, true peak -4.4 dBFS, 0 clipping (EBU R128 via `ffmpeg ebur128=peak=true`). `volumedetect` reports mean -19.7 dB and max -4.4 dB. `silencedetect` at -45 dB for 2 s found no silence gaps, so the voiceover covers every scene without dead air.
+- **Script Roll-up:** 9 passages, 443 words, 41 sentences, 10.8 words per sentence on average, longest 24 words, 0 em dashes, 0 banned hype words. Cue overlaps: none. Every passage ends before its scene cut.
+- **Content labels present in the render:** amber mock-wallet badge on the entire pay walkthrough; "mock test" in the carousel's settlement card; "Paid state from the mock-wallet UI test" caption; "Real historical Elysium transfer ... not a BasketPay payment" footnote; "All twelve quotes are eth_call simulations. No funds moved. No transaction was broadcast."; "Still open" card; final disclaimer. No fake live dots: the landing-page recording is the real app; the page recording is labelled "LIVE APP · 1920×1080".
 
-## Weakest shot and what to improve with more time
+## QA issue log (fixed during this build)
 
-- **Weakest shot:** Step 03/04 phone state (`s07`/`s08`). The mobile capture inside the phone shows the sticky BasketPay nav bar and clips the top of the quote card because the page was scrolled to the paid receipt area. It is truthful and readable, but the phone's top edge is slightly busy. With more time: capture a clean paid-state mobile screenshot with the sticky nav hidden (or rebuild the phone screen from the actual `.pay-card` element) and animate a real scroll between connected and paid states.
-- **Second:** Step 01's browser screenshot at 44–46 s has hard-cropped UI rows at the top/bottom of the scroll viewport (realistic scrolling, but some labels are cut at the browser edge). A longer viewport or a slower scroll with holds would read cleaner.
-- **Third:** the proof stats cards and Step 02 leg cards use 17–24 px secondary labels; they are legible at 1080p but below HyperFrames' 28 px phone floor (kept as warnings). With more time, reduce secondary copy and bump the remaining labels to ≥28 px.
-- **No real funded mainnet payment exists yet.** The mock-wallet beat is labelled persistently (amber badge + caption + amber card + footnote) and the final CTA says “Quotes simulated; no real payment broadcast yet.” Do not remove those labels until a real funded payment is broadcast and added to the receipts.
+| Severity | Where | Problem | Fix | Rechecked |
+|---|---|---|---|---|
+| P0 | s01 open | Frame 0 was nearly empty; headline faded in from zero | Headline visible at frame 0 with a transform settle; invoice, HYPE, legs and swap count arrive earlier | Frame 0 and 2 s PNGs |
+| P0 | s02 carousel | Slide index numbers 02 to 04 were absolutely positioned over the progress bars (04 / 04 overlapped a blue bar) | Wrapped the numbers in a fixed-width `.s02-num` box before the bars | 39 s PNG |
+| P0 | s02 carousel | Base wash classes used the full scene id, so GSAP reported missing targets | Generate base classes from the scene prefix (`s01`, `s02` ...) and pass the prefix to `baseCss` | Check runtime 0 warnings |
+| P1 | s02 carousel | Initial JS targeted `card1..card4` while cards are `card0..card3`; duplicate row tweens | Rewrote the slide function over indices 0 to 3 with one set of inner entrances | 22, 26, 31, 39 s PNGs |
+| P1 | s04 create | Recording started mid-scroll, so clipped page text showed above and beside the sticky nav | Added two matching background strips over the top 22 px and the left strip beside the nav | 66, 72 s PNGs |
+| P1 | s05 pay | Amber mock badge sat on top of the app wordmark and the invoice card corner | Moved badge to top 146 px and reduced font and padding so it ends left of the invoice card | 82, 94 s PNGs |
+| P1 | s06 verify | Full 16:9 screenshot inside the 880×470 panel rendered the app at about 458 px wide, leaving large empty margins | Cropped the real paid-state region to `assets/shots/pay-success-crop.png` and centred it at 712 px wide in the panel | 106, 112, 118 s PNGs |
+| P1 | s07, s08, s09 | First frames after cuts showed heading only while cards faded from zero | Switched to transform-only entrances for first-frame elements (opacity stays 1) | Cut frames at 120.36, 142.86, 160.36 s |
+| P1 | audio | `index.html` pointed at a narration master that did not exist yet | Mixed the nine scene WAVs into `assets/voice/narration_master.wav` with the scene starts and loudness normalisation | Check audio 0, final file loudness |
+| P2 | tags | Small blue tag text on white measured 4.02:1 | Darkened tag blue to `#005FCC` | Check contrast 0 |
+| P2 | s01 light | `.s01-light` was hidden by `tl.set` at time 0, which lint flags because a paused timeline does not apply zero-duration sets at 0 | Set initial opacity in CSS and fade the layer in on the timeline | Check lint 0 |
 
 ## Warnings kept on purpose
 
-- Music is absent (no `film_silent` warning now because voiceover is present): the voiceover is intentional; add a licensed music bed before publishing if desired.
-- `text_below_floor` on small card/browser/footnote labels (14 findings): these replicate real product/UI metadata; all primary headlines, body copy and captions are at or above the readable floor (captions 28 px, body 25–31 px, headlines 58–176 px). Do not shrink the main copy further.
-- `[data-layout-allow-overlap]` on the hook amount stack: deliberate stacked amount layers.
-- Decorative background washes carry `data-layout-ignore`.
+- **`text_below_floor` (9 findings):** secondary labels at 13 to 27 px live inside real app captures, carousel meta lines, chip labels and footnotes. The floor is 28 px for phone readability. Primary headlines, body copy and the narration are above it. Raising every small label would mean rewriting the live app screenshots or cutting the ticker. Kept, because the alternative loses the real-capture quality.
+- **`hold_unverified` (7 findings):** intentional holds while the narrator finishes a point (for example the proof top row while its numbers are read, and the final CTA). Text does not change, and no dead stretch is longer than the 3 s craft limit.
+- **`canvas_overflow` and `container_overflow` (info only):** the carousel strip is wider than the stage by design and is clipped by `.s02-stage` with `overflow: hidden`. No visible content leaves the 1920×1080 canvas.
+- **No music bed:** no cleared track is available in this environment. The voiceover is mixed and complete; adding music later is optional.
+- **Voice not auditioned by a human:** the voice was measured (loudness, peaks, no clipping, cue fit) and the script was checked for flow, but no person has listened in a player. If the tone reads as too even, regenerate the nine passages with another Kokoro voice or a human read.
 
-## QA issue log (fixed)
+## Weakest shots and what to improve with more time
 
-| Severity | Where | Expected | Observed | Fix | Rechecked |
-|---|---|---|---|---|---|
-| P0 | s01 hook | Amount changes cleanly | `9.967512 MEGACAP` clipped at card edge; layers ghosted on top of each other | Reduced type to 80/96 px; staggered layer out/in with no overlap; scoped layer animations | Frame 0, 2.6, 4.0, 5.0, 7.3 s verified |
-| P0 | s07/s08 phones | Paid UI visible; same numbers as copy | Phone showed only invoice top with old 1.4264/9.935848 values | Switched to viewport captures from one session: 1.4313 HYPE / 1.4456 cap / +34 bps / 31,124,040 / 9.967512 MEGACAP; resized phone to 372×779 to fit 390×844 shots | Frames 74 s, 92 s verified |
-| P0 | s14 statement | Centred, unclipped | “Proof is the product.” started at centre and ran off the right edge | Removed absolute positioning from `.s14-b`; relative block inside flex-centred wrapper | Frame 156 s verified |
-| P1 | all scene cuts | No blank flash | Every cut briefly showed empty background before elements faded in | First-frame elements now enter at opacity 1 (transform-only settles) so each cut lands on a composed frame | 14 seam strips re-inspected |
-| P1 | s02 headline transition | No unreadable overlap | “Three legs / Three swaps” ghosted under “So BasketPay moves…” | Sequential out→in (no overlap); added dim + card drift during final hold | Frames 16 s, 20 s verified |
-| P1 | s09 / s10 / s11 / s12 | Accent phrases use brand face | Accent `.em` spans rendered in Inter | Added scoped `.em` Instrument Serif Italic rule; rechecked widths | Frames 98 s, 110 s, 120 s, 128 s verified |
-| P2 | s11 footnote | Accurate count | “All four quotes…” while 12 cases shown | Changed to “All twelve quotes…” | Frame 120 s verified |
-| P2 | s02 / s15 small text | AA contrast | Gray footnotes and green values below 4.5:1 | Darkened muted/green tokens until `check` reported 0 contrast warnings | `check` contrast 0 |
+- **s07 proof opening (2:00 to 2:10):** the top row holds alone for about eight seconds before the second row enters while the narrator reads the first set of numbers. The bottom half of the dark frame is empty during that read. It is calm, not broken, but a third content layer (a small source line or a mini grid of the 12 cases) would fill it.
+- **s01 frame 0 (0:00):** the right half is intentionally empty until the invoice card enters at 0.55 s. It works as a title card, though a poster crop taken at 0 s would feel sparse. Posters are taken at 14 s and 168 s.
+- **s04 opening (1:02):** the recording begins scrolled into the form. The two mask strips hide clipped text near the sticky nav, but the page's own "Create a payment link" heading is never shown in that take. A slower scroll from the top would add context at the cost of runtime.
+- **Proof and pay page secondary labels:** some 13 to 19 px text inside the real app capture and the proof card sublines will read as small on a phone even at 1080p. The narration and the left callout cards carry the same facts in larger type on purpose.
+- **No real funded payment yet:** the mock-wallet badge, the verify footnote and the final CTA all say so. Do not remove those labels until a funded mainnet transaction exists and is added to the receipts.
 
-## Delivery note
+## Delivery
 
-- **Render command:** `npx hyperframes render -o renders/basketpay-demo-2m52-vo-v3-nocaptions.mp4 --quality delivery --fps 30 --skill=hyperframes` (rendered 5m 46.8s).
-- **Output verified from the file with `ffprobe`:** `172.000 s` (2:52), `1920×1080`, `30/1` fps, `5160` frames, H.264 video + AAC stereo 48 kHz audio, `25,362,996` bytes (`~24.2 MiB`). Duration is 8 s under the 3:00 cap. Audio measured by `npx hyperframes audio`: −16.2 LUFS integrated, −4.5 dBFS true peak, 0 clipping. No caption elements remain in any scene.
-- **Playback QA:** visuals are unchanged apart from the removed bottom caption bars (and a slow card drift added in s03 to keep the frame alive without captions). 15 scene-level voiceover passages were generated, timed with no overlaps or overflow, mixed into `assets/voice/narration_master.wav`, and checked in the final MP4. Longest intentional silence is 2.6 s at the final scene cut; no clip exceeds its scene budget. The mock-wallet badge, historical-transfer footnote and final CTA remain present.
-- **Deliverables copied to the repo:** `basketpay/docs/demo/basketpay-demo.mp4` (voiceover version), `basketpay/docs/demo/poster.png` (28 s), `basketpay/docs/demo/poster-cta.png` (168 s), `basketpay/docs/demo/REVIEW.md`.
-- **Not checked / not heard:** the voiceover was measured (loudness, peaks, clipping, cue timings) but not auditioned by a human. Easing smoothness is inferred from sampled frames and the render pipeline, not watched in a player. Visuals are unchanged from the silent cut.
+- **Render command:** `npx --yes hyperframes render -o renders/basketpay-demo-v2-specad.mp4 --quality delivery --fps 30 --skill=hyperframes` (12 min 56 s, hardware GPU).
+- **Project:** `video/basketpay-demo-v2/` (generated by `node build.mjs`; nine compositions plus indexed narration).
+- **Files copied to the repo:** `docs/demo/basketpay-demo.mp4` (24,897,188 bytes), `docs/demo/poster.png` (frame at 14 s), `docs/demo/poster-cta.png` (frame at 168 s), `docs/demo/EXPLANATION.md`, `docs/demo/VOICEOVER.md`, `docs/demo/REVIEW.md`.
+- **Cleanup:** the earlier 15-scene cut remains in `video/basketpay-demo/` and in git history. It is no longer linked from the README or submission answers.

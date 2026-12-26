@@ -2,7 +2,7 @@
 
 Everything here is **draft text the user can post or skip**. The Composites track's published rules do **not** require an X post, hashtags, quotes or a video; the entry is the 4-step form (see `SUBMISSION-ANSWERS.md`). Nothing here has been posted.
 
-**Built demo video:** [docs/demo/basketpay-demo.mp4](docs/demo/basketpay-demo.mp4) — 2:52, 1920×1080, 30 fps, calm voiceover, no on-screen captions. It adapts the pacing/structure of the user-supplied 3:07 reference (light hook → four-step product walkthrough → dark sponsor/proof world → honest limits → CTA) using BasketPay's own brand, real app captures and receipts. Review notes: [docs/demo/REVIEW.md](docs/demo/REVIEW.md).
+**Built demo video:** [docs/demo/basketpay-demo.mp4](docs/demo/basketpay-demo.mp4), 2:53, 1920×1080, 30 fps, calm voiceover, no on-screen captions. Nine scenes: dark spec-ad hook → four-move carousel → teaching walkthrough of the live app (live quote, create link with QR, mock-wallet pay, verify without a database) → proof → labelled limits → one call to action. It uses BasketPay's own brand, real app captures and receipts, with the mock-wallet beat and historical-transfer check labelled on screen. Positioning and scene map: [docs/demo/EXPLANATION.md](docs/demo/EXPLANATION.md). Review notes: [docs/demo/REVIEW.md](docs/demo/REVIEW.md).
 
 ## X / social launch post (draft, 280-char-friendly thread)
 
@@ -51,9 +51,9 @@ Everything here is **draft text the user can post or skip**. The Composites trac
 - **Submission (fill when sent):** Submitted BasketPay to the Montra Holidays Composites track: <link to form confirmation if any>. Live: https://basketpay.vercel.app/
 - **Result (fill when announced 25 Dec):** <placement / prize / feedback>
 
-## Demo video (2:52 cut built; optional, not required by the rules)
+## Demo video (2:53 cut built; optional, not required by the rules)
 
-The built 2:52 cut is at [`docs/demo/basketpay-demo.mp4`](docs/demo/basketpay-demo.mp4). The 75–90 second script below is kept as an alternative shorter cut.
+The built 2:53 cut is at [`docs/demo/basketpay-demo.mp4`](docs/demo/basketpay-demo.mp4). The 75 to 90 second script below is kept as an alternative shorter cut.
 
 | Time | Beat | On screen / said |
 | --- | --- | --- |

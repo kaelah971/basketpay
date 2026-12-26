@@ -48,7 +48,7 @@ Run before submitting. Unchecked boxes are tasks or user-only steps (Telegram, p
 - [x] Clean clone works: `npm ci`, `npm run verify`, `python scripts/verify_claims.py ... --run` (checked in a fresh temp clone; expected output in README).
 - [x] Proof table (number | meaning | receipt) generated from `evidence/claims.json` via `verify_claims.py --markdown` and matches the ledger.
 - [x] "How each judging criterion is met" table filled for every reconstructed criterion (RUBRIC.md → README).
-- [ ] Demo video: not required by the Composites rules; 75–90 s script in `LAUNCH.md`; user may record as optional link.
+- [x] Demo video built (not required by the Composites rules): 2:53 narrated cut at `docs/demo/basketpay-demo.mp4`; explanation in `docs/demo/EXPLANATION.md`; ready as optional link 4 in the form.
 - [x] README required sections complete; screenshots in `docs/screens/` (home desktop, pay sample, create, mobile).
 - [ ] Public launch post: drafted in `LAUNCH.md`, **not posted** (not required by the Composites rules; user's call).
 - [x] Live URL checked: production 200, master UI check in headless Chrome, sample pay page, create link, invalid link, mobile 390px no overflow, 0 console errors (`evidence/receipts/ui-check.log`).

@@ -44,7 +44,7 @@ Because Montra publishes no scoring table, the criteria below are what "most int
 - [x] Public repo with licence (MIT) and no secrets: https://github.com/kaelah971/basketpay. `.env` not used; `.env.example` not needed.
 - [x] Live URL works in an incognito-style headless browser with no login: https://basketpay.vercel.app (Vercel SSO protection disabled 24 Dec; verified 200).
 - [ ] Required X post? **Not required by the published rules** for the Composites track (the "What counts" rules and the 4-step entry form list none). Draft launch post in `LAUNCH.md` is optional reach.
-- [x] Demo video: not required by the form; a 75-second script is drafted in `LAUNCH.md` if the user wants to record one as an optional link.
+- [x] Demo video built (not required by the form): 2:53 narrated cut at `docs/demo/basketpay-demo.mp4`, with explanation in `docs/demo/EXPLANATION.md`; ready as optional link 4.
 - [x] Multiple-submission rules: one entry here; same wallet can also place in Trade/Launch (not pursued; deadline too close).
 - [x] Deadline confirmed in UTC and local: extended by 1 week to Fri 1 Jan 2027, 00:00 UTC = 01:00 CET.
 - [x] Original work; third-party data attributed (Montra Public API, Elysium RPC); not affiliated with Montra (disclosed).

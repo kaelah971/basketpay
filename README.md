@@ -2,19 +2,19 @@
 
 **Get paid in a whole basket.** Invoice in dollars, let your client pay HYPE, and the money lands in your wallet as a share of **MEGACAP, COMPUTE, BEDROCK or ELON** — one wallet signature, no new contracts, no custody.
 
-[Live app](https://basketpay.vercel.app/) · [Sample invoice (payments disabled, no wallet needed)](https://basketpay.vercel.app/demo) · [Demo video (2:52, narrated)](docs/demo/basketpay-demo.mp4) · [Verify in 60 seconds](#verify-in-60-seconds-no-account-no-keys) · [Code](https://github.com/kaelah971/basketpay)
+[Live app](https://basketpay.vercel.app/) · [Sample invoice (payments disabled, no wallet needed)](https://basketpay.vercel.app/demo) · [Demo video (2:53, narrated)](docs/demo/basketpay-demo.mp4) · [Verify in 60 seconds](#verify-in-60-seconds-no-account-no-keys) · [Code](https://github.com/kaelah971/basketpay)
 
 Built for **Montra Holidays 2026 — Composites track** (judged by the Montra team: "the most interesting real use of composites"; extended deadline Fri 1 Jan 2027, 00:00 UTC) by a solo builder. Independent entry, not affiliated with or endorsed by Montra. MIT licence.
 
 ![BasketPay home](docs/screens/home-hero.png)
 
-## Watch the 2:52 demo
+## Watch the 2:53 demo
 
 [![BasketPay demo poster](docs/demo/poster.png)](docs/demo/basketpay-demo.mp4)
 
-[Demo video (MP4, 1920×1080, 30 fps, 2:52, calm voiceover, no on-screen captions)](docs/demo/basketpay-demo.mp4) · [Voiceover transcript](docs/demo/VOICEOVER.md) · [Review notes](docs/demo/REVIEW.md)
+[Demo video (MP4, 1920×1080, 30 fps, 2:53, calm voiceover, no on-screen captions)](docs/demo/basketpay-demo.mp4) · [The explanation behind the demo](docs/demo/EXPLANATION.md) · [Voiceover transcript](docs/demo/VOICEOVER.md) · [Review notes](docs/demo/REVIEW.md)
 
-The walkthrough uses a live capture from 25 Dec 2026: **$100 → 1.4313 HYPE → 9.967512 MEGACAP**, wallet cap **1.4456 HYPE**, **+34 bps** over redeem value, quote block **31,124,040**. The proof section uses the frozen 24 Dec 2026 graded run (12/12, 28.5 bps median, 55 bps worst). The wallet checkout is shown with a persistent **MOCK-WALLET UI TEST · NO FUNDS MOVED** label, and the `/api/status` terminal card is a real historical Elysium transfer used to test the endpoint, not a BasketPay payment. No real funded payment has been broadcast. The narration is a calm American female voice generated locally with Kokoro (`af_heart`). There are no on-screen captions; the voiceover carries the story. No music bed is included yet.
+The cut opens with a dark spec-ad beat, explains the product in a four-move carousel, then walks through the live app as a teaching sequence: live quote on the landing page, create a link with QR, pay the invoice, and verify the paid state without a database. It closes with the measured proof, a labelled limits card, and one call to action. The walkthrough was recorded in one app session on 26 Dec 2026: **$100 → 1.4365 HYPE → 9.994124 MEGACAP**, wallet cap **1.4509 HYPE**, **+28 bps** over redeem value, quoted at block **31,494,386** in the pay view. The proof section uses the frozen 24 Dec 2026 graded run (12/12, 28.5 bps median, 55 bps worst). The wallet checkout is shown with a persistent **MOCK-WALLET UI TEST · NO FUNDS MOVED** badge, and the `/api/status` terminal card is a real historical Elysium transfer used to test the endpoint, not a BasketPay payment. No real funded payment has been broadcast. The narration is a calm American female voice generated locally with Kokoro (`af_heart`). There are no on-screen captions; the voiceover carries the story. No music bed is included yet. The full scene map, infrastructure notes and positioning are in [`docs/demo/EXPLANATION.md`](docs/demo/EXPLANATION.md).
 
 ## 4 clicks for judges (no wallet, no keys)
 
@@ -258,7 +258,7 @@ basketpay/
 ├── WINNERS-TEARDOWN.md        ← teardown of visible competing entries (no winners yet)
 ├── IDEA-SCORECARD.md          ← 10 candidates, 7-point filter, kill list
 ├── DEMAND-RESEARCH.md         ← sponsor-data demand snapshot and its limits
-├── LAUNCH.md                  ← optional X post, updates, 75–90 s demo script
+├── LAUNCH.md                  ← optional X post and updates
 ├── SUBMISSION-ANSWERS.md      ← form answers (Telegram + Send = user)
 ├── PRE-SUBMIT-AUDIT.md        ← audit checklist
 ├── POSTMORTEM.md              ← to fill when results are published
